@@ -15,7 +15,6 @@ process.on('uncaughtException', (e) => { console.error(`\nErro: ${e.message}\n`)
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const SITE = 'https://erickpaluan.com.br';
-const AUTHOR = 'Erick Paluan';
 const INCLUDE_DRAFTS = process.argv.includes('--drafts');
 // Com --drafts tudo é escrito em .preview/, para um rascunho nunca ir parar no commit por engano
 const OUT = INCLUDE_DRAFTS ? join(ROOT, '.preview') : ROOT;
@@ -31,6 +30,7 @@ const readJson = async (file) => {
 const CONTENT = await readJson('site.json');
 const WORK = await readJson('trabalhos.json');
 const ABOUT_MD = await readFile(join(ROOT, 'content', 'sobre.md'), 'utf8');
+const AUTHOR = CONTENT.nome || 'Erick Paluan'; // nome no topo, nos títulos e no RSS
 
 // ---------- utilidades ----------
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

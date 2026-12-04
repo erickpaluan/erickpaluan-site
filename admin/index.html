@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/bricolage-grotesque-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/vendor/marked.umd.js" defer></script>
+  <script src="/admin/admin.js" defer></script>
+  <title>Painel — Erick Paluan</title>
+</head>
+<body>
+
+  <!-- ENTRADA -->
+  <main class="login" id="login" hidden>
+    <div class="login-card">
+      <p class="login-brand">Painel</p>
+      <h1>Entrar para editar o site</h1>
+      <p class="muted">O painel salva direto no GitHub. Para entrar, cole uma chave de acesso que só vale para o repositório do site.</p>
+      <form id="login-form" class="stack">
+        <label class="field">
+          <span class="field-label">Chave de acesso do GitHub</span>
+          <input id="login-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" required>
+        </label>
+        <label class="check">
+          <input id="login-remember" type="checkbox" checked>
+          <span>Lembrar neste aparelho</span>
+        </label>
+        <p class="form-error" id="login-error" role="alert" hidden></p>
+        <button class="btn btn-primary btn-block" type="submit" id="login-submit">Entrar</button>
+      </form>
+      <details class="help">
+        <summary>Como criar a chave (uma vez só)</summary>
+        <ol>
+          <li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained tokens no GitHub</a>.</li>
+          <li>Em <strong>Repository access</strong>, escolha <em>Only select repositories</em> e marque <strong id="help-repo">erickpaluan-site</strong>.</li>
+          <li>Em <strong>Permissions</strong>, dê <strong>Contents: Read and write</strong> e <strong>Actions: Read-only</strong>.</li>
+          <li>Gere a chave, copie e cole aqui. Ela fica guardada só neste navegador.</li>
+        </ol>
+      </details>
+    </div>
+  </main>
+
+  <!-- APLICATIVO -->
+  <div class="app" id="app" hidden>
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="app-brand" id="app-brand">Erick Paluan</span>
+        <span class="app-tag">Painel</span>
+      </div>
+      <div class="topbar-right">
+        <label class="branch" title="Versão do site que você está editando">
+          <span class="visually-hidden">Versão</span>
+          <select id="branch"></select>
+        </label>
+        <a class="btn btn-ghost" id="view-site" href="/" target="_blank" rel="noopener">Ver site <span aria-hidden="true">↗</span></a>
+        <button class="btn btn-ghost" id="logout" type="button">Sair</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Seções do painel">
+      <button type="button" class="tab" data-tab="posts" aria-current="page">Posts</button>
+      <button type="button" class="tab" data-tab="paginas">Páginas</button>
+      <button type="button" class="tab" data-tab="marca">Foto e marca</button>
+      <button type="button" class="tab" data-tab="publicacao">Publicação</button>
+    </nav>
+
+    <div class="status-strip" id="status-strip" hidden>
+      <span class="dot" id="status-dot"></span>
+      <span id="status-text"></span>
+    </div>
+
+    <main class="content" id="content">
+
+      <!-- POSTS: LISTA -->
+      <section class="panel" data-panel="posts">
+        <div class="panel-head">
+          <div>
+            <h1>Posts</h1>
+            <p class="muted">Notas curtas do dia a dia e textos mais longos.</p>
+          </div>
+          <div class="row">
+            <button class="btn" type="button" id="new-note">Nova nota</button>
+            <button class="btn btn-primary" type="button" id="new-text">Novo texto</button>
+          </div>
+        </div>
+        <div class="filters" role="group" aria-label="Filtrar posts">
+          <button type="button" class="chip" data-filter="todos" aria-pressed="true">Todos</button>
+          <button type="button" class="chip" data-filter="publicado" aria-pressed="false">Publicados</button>
+          <button type="button" class="chip" data-filter="rascunho" aria-pressed="false">Rascunhos</button>
+        </div>
+        <ul class="post-rows" id="post-rows" aria-live="polite"></ul>
+        <p class="empty" id="posts-empty" hidden>Nenhum post ainda. Que tal uma nota curta sobre o seu dia?</p>
+      </section>
+
+      <!-- POSTS: EDITOR -->
+      <section class="panel" data-panel="editor" hidden>
+        <form id="editor" class="editor" novalidate>
+          <div class="editor-bar">
+            <button type="button" class="btn btn-ghost" id="editor-back">← Posts</button>
+            <div class="row">
+              <label class="switch">
+                <input type="checkbox" id="f-draft">
+                <span class="switch-ui" aria-hidden="true"></span>
+                <span>Rascunho</span>
+              </label>
+              <button type="button" class="btn btn-danger-ghost" id="editor-delete" hidden>Apagar</button>
+              <button type="submit" class="btn btn-primary" id="editor-save">Salvar</button>
+            </div>
+          </div>
+
+          <div class="editor-grid">
+            <div class="editor-main">
+              <div class="kind" role="radiogroup" aria-label="Tipo de post">
+                <label><input type="radio" name="tipo" value="nota" id="f-tipo-nota"><span>Nota</span></label>
+                <label><input type="radio" name="tipo" value="texto" id="f-tipo-texto"><span>Texto</span></label>
+              </div>
+              <label class="field only-text">
+                <span class="visually-hidden">Título</span>
+                <textarea id="f-title" class="input-title" rows="1" placeholder="Título do texto"></textarea>
+              </label>
+              <div class="md-toolbar" role="toolbar" aria-label="Formatação">
+                <button type="button" data-md="bold" title="Negrito (Ctrl+B)"><b>B</b></button>
+                <button type="button" data-md="italic" title="Itálico (Ctrl+I)"><i>I</i></button>
+                <button type="button" data-md="h2" title="Subtítulo">T</button>
+                <button type="button" data-md="link" title="Link (Ctrl+K)">Link</button>
+                <button type="button" data-md="list" title="Lista">Lista</button>
+                <button type="button" data-md="quote" title="Citação">“ ”</button>
+                <button type="button" data-md="image" title="Inserir imagem">Imagem</button>
+                <span class="md-spacer"></span>
+                <button type="button" class="md-toggle" id="preview-toggle" aria-pressed="false">Ver prévia</button>
+              </div>
+              <label class="field">
+                <span class="visually-hidden">Texto</span>
+                <textarea id="f-body" class="input-body" rows="16" placeholder="Escreva aqui…"></textarea>
+              </label>
+              <article class="preview" id="preview" hidden></article>
+              <input type="file" id="body-image-input" accept="image/*" hidden>
+            </div>
+
+            <aside class="editor-side">
+              <div class="card stack">
+                <label class="field">
+                  <span class="field-label">Data</span>
+                  <input id="f-date" type="date" required>
+                </label>
+                <label class="field" id="slug-field">
+                  <span class="field-label">Endereço</span>
+                  <span class="slug"><span class="slug-prefix">/blog/</span><input id="f-slug" type="text" autocomplete="off" spellcheck="false"></span>
+                  <span class="field-hint" id="slug-hint">Definido ao criar. Depois não muda, para não quebrar links.</span>
+                </label>
+                <label class="field">
+                  <span class="field-label">Resumo <span class="opt only-note">opcional</span></span>
+                  <textarea id="f-description" rows="3" maxlength="200" placeholder="Uma frase. Aparece na lista e no Google."></textarea>
+                  <span class="field-hint"><span id="desc-count">0</span>/200</span>
+                </label>
+                <label class="field only-text">
+                  <span class="field-label">Tags <span class="opt">opcional</span></span>
+                  <input id="f-tags" type="text" placeholder="design, projetos" autocomplete="off">
+                </label>
+              </div>
+
+              <div class="card stack">
+                <span class="field-label">Imagem do post <span class="opt">opcional</span></span>
+                <div class="cover" id="cover">
+                  <img id="cover-img" alt="" hidden>
+                  <button type="button" class="cover-empty" id="cover-pick">Escolher imagem</button>
+                </div>
+                <div class="row" id="cover-actions" hidden>
+                  <button type="button" class="btn btn-small" id="cover-change">Trocar</button>
+                  <button type="button" class="btn btn-small btn-danger-ghost" id="cover-remove">Remover</button>
+                </div>
+                <input type="file" id="cover-input" accept="image/*" hidden>
+                <label class="field">
+                  <span class="field-label">Descrição da imagem</span>
+                  <input id="f-image-alt" type="text" placeholder="Para quem usa leitor de tela">
+                </label>
+                <label class="check">
+                  <input type="checkbox" id="f-bg-post" checked>
+                  <span>Mostrar como capa grande no topo</span>
+                </label>
+              </div>
+            </aside>
+          </div>
+        </form>
+      </section>
+
+      <!-- PÁGINAS -->
+      <section class="panel" data-panel="paginas" hidden>
+        <div class="panel-head">
+          <div>
+            <h1>Páginas</h1>
+            <p class="muted">Os textos do início, do sobre e dos trabalhos.</p>
+          </div>
+          <button class="btn btn-primary" type="button" id="pages-save">Salvar páginas</button>
+        </div>
+
+        <div class="section-grid">
+          <section class="card stack">
+            <h2>Início</h2>
+            <label class="field">
+              <span class="field-label">Título</span>
+              <input id="p-titulo" type="text">
+            </label>
+            <label class="field">
+              <span class="field-label">Trecho com marca-texto</span>
+              <input id="p-destaque" type="text">
+              <span class="field-hint">Precisa estar escrito igual no título. Só um por página.</span>
+            </label>
+            <div class="title-preview" aria-hidden="true"><span id="p-title-preview"></span></div>
+            <label class="field">
+              <span class="field-label">Apresentação</span>
+              <textarea id="p-texto" rows="5"></textarea>
+            </label>
+          </section>
+
+          <section class="card stack">
+            <div class="card-head">
+              <h2>Agora</h2>
+              <label class="field field-inline">
+                <span class="field-label">Atualizado em</span>
+                <input id="p-agora-data" type="date">
+              </label>
+            </div>
+            <div class="repeat" id="p-agora"></div>
+            <button type="button" class="btn btn-small" id="p-agora-add">Adicionar linha</button>
+          </section>
+
+          <section class="card stack">
+            <h2>Chamada da Paluan</h2>
+            <label class="field">
+              <span class="field-label">Texto</span>
+              <textarea id="p-paluan-texto" rows="3"></textarea>
+            </label>
+            <label class="field">
+              <span class="field-label">Botão</span>
+              <input id="p-paluan-botao" type="text">
+            </label>
+          </section>
+
+          <section class="card stack">
+            <h2>Sobre</h2>
+            <label class="field">
+              <span class="field-label">Sua história</span>
+              <textarea id="p-sobre" rows="10"></textarea>
+              <span class="field-hint">Uma linha em branco separa os parágrafos. Link: [texto](https://…)</span>
+            </label>
+            <span class="field-label">Por onde passei</span>
+            <div class="repeat" id="p-trilha"></div>
+            <button type="button" class="btn btn-small" id="p-trilha-add">Adicionar lugar</button>
+          </section>
+
+          <section class="card stack span-2">
+            <h2>Trabalhos</h2>
+            <div class="repeat repeat-cards" id="p-projetos"></div>
+            <button type="button" class="btn btn-small" id="p-projetos-add">Adicionar trabalho</button>
+          </section>
+
+          <section class="card stack">
+            <h2>Contato e redes</h2>
+            <label class="field">
+              <span class="field-label">E-mail</span>
+              <input id="p-email" type="email">
+            </label>
+            <div class="repeat" id="p-redes"></div>
+            <button type="button" class="btn btn-small" id="p-redes-add">Adicionar rede</button>
+          </section>
+        </div>
+      </section>
+
+      <!-- FOTO E MARCA -->
+      <section class="panel" data-panel="marca" hidden>
+        <div class="panel-head">
+          <div>
+            <h1>Foto e marca</h1>
+            <p class="muted">A foto, o nome no topo, o ícone da aba e a imagem de compartilhamento.</p>
+          </div>
+          <button class="btn btn-primary" type="button" id="brand-save" disabled>Salvar</button>
+        </div>
+
+        <div class="section-grid">
+          <section class="card stack">
+            <h2>Foto de perfil</h2>
+            <div class="photo-row">
+              <div class="photo-frame"><img id="b-photo" alt="Foto de perfil atual" width="112" height="112"></div>
+              <div class="stack-tight">
+                <button type="button" class="btn btn-small" id="b-photo-pick">Trocar foto</button>
+                <span class="field-hint">JPG, PNG ou WebP. O painel recorta no centro e reduz sozinho.</span>
+              </div>
+            </div>
+            <div class="zoom" id="b-photo-zoom" hidden>
+              <label class="field">
+                <span class="field-label">Aproximar</span>
+                <input id="b-zoom" type="range" min="1" max="2.5" step="0.01" value="1">
+              </label>
+            </div>
+            <input type="file" id="b-photo-input" accept="image/*" hidden>
+          </section>
+
+          <section class="card stack">
+            <h2>Nome no topo</h2>
+            <label class="field">
+              <span class="field-label">Nome</span>
+              <input id="b-nome" type="text">
+            </label>
+            <div class="brand-preview"><span id="b-nome-preview"></span></div>
+            <span class="field-hint">Aparece no topo de todas as páginas, nos títulos das abas e no RSS.</span>
+          </section>
+
+          <section class="card stack">
+            <h2>Ícone da aba</h2>
+            <div class="icon-row">
+              <div class="icon-preview icon-32"><img id="b-icon" alt="Ícone atual" width="32" height="32"></div>
+              <div class="icon-preview icon-tab"><img id="b-icon-tab" alt="" width="16" height="16"><span id="b-icon-tab-name">Erick Paluan</span></div>
+            </div>
+            <button type="button" class="btn btn-small" id="b-icon-pick">Trocar ícone</button>
+            <span class="field-hint">Use um SVG ou um PNG quadrado de 512 px. O painel gera todos os tamanhos (aba, iPhone, Android).</span>
+            <input type="file" id="b-icon-input" accept="image/svg+xml,image/png" hidden>
+          </section>
+
+          <section class="card stack">
+            <h2>Imagem de compartilhamento</h2>
+            <div class="og-frame"><img id="b-og" alt="Imagem que aparece quando alguém compartilha o site"></div>
+            <button type="button" class="btn btn-small" id="b-og-pick">Trocar imagem</button>
+            <span class="field-hint">Aparece no WhatsApp, LinkedIn e afins. Fica em 1200 × 630.</span>
+            <input type="file" id="b-og-input" accept="image/*" hidden>
+          </section>
+        </div>
+      </section>
+
+      <!-- PUBLICAÇÃO -->
+      <section class="panel" data-panel="publicacao" hidden>
+        <div class="panel-head">
+          <div>
+            <h1>Publicação</h1>
+            <p class="muted">O que mudou e se já está no ar.</p>
+          </div>
+          <button class="btn" type="button" id="pub-refresh">Atualizar</button>
+        </div>
+        <div class="card">
+          <ol class="timeline" id="timeline"></ol>
+        </div>
+        <p class="field-hint pub-hint">Depois de salvar, o GitHub gera as páginas e a Vercel publica. Leva um ou dois minutos.</p>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="toast-area" id="toasts" aria-live="polite"></div>
+
+  <dialog class="dialog" id="confirm">
+    <form method="dialog">
+      <h2 id="confirm-title">Tem certeza?</h2>
+      <p id="confirm-text" class="muted"></p>
+      <div class="row row-end">
+        <button class="btn" value="cancel">Cancelar</button>
+        <button class="btn btn-danger" value="ok" id="confirm-ok">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

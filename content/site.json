@@ -1,4 +1,5 @@
 {
+  "nome": "Erick Paluan",
   "inicio": {
     "titulo": "Oi, eu sou o Erick. Desenho coisas que deixam o trabalho mais leve.",
     "destaque": "trabalho mais leve",
@@ -7,8 +8,14 @@
   "agora": {
     "atualizado": "2026-12-04",
     "itens": [
-      { "rotulo": "Trabalhando", "texto": "na Paluan, com pequenos negócios que querem crescer sem tanta bagunça." },
-      { "rotulo": "Aprendendo", "texto": "a escrever melhor, um post curto por semana." }
+      {
+        "rotulo": "Trabalhando",
+        "texto": "na Paluan, com pequenos negócios que querem crescer sem tanta bagunça."
+      },
+      {
+        "rotulo": "Aprendendo",
+        "texto": "a escrever melhor, um post curto por semana."
+      }
     ]
   },
   "paluan": {
@@ -17,9 +24,21 @@
   },
   "email": "contato@erickpaluan.com.br",
   "redes": [
-    { "nome": "Instagram", "url": "https://www.instagram.com/erickpaluan/" },
-    { "nome": "LinkedIn", "url": "https://www.linkedin.com/in/erickpaluan/" },
-    { "nome": "GitHub", "url": "https://github.com/erickpaluan" },
-    { "nome": "X", "url": "https://x.com/erickpaluan" }
+    {
+      "nome": "Instagram",
+      "url": "https://www.instagram.com/erickpaluan/"
+    },
+    {
+      "nome": "LinkedIn",
+      "url": "https://www.linkedin.com/in/erickpaluan/"
+    },
+    {
+      "nome": "GitHub",
+      "url": "https://github.com/erickpaluan"
+    },
+    {
+      "nome": "X",
+      "url": "https://x.com/erickpaluan"
+    }
   ]
 }

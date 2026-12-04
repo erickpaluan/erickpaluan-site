@@ -1,0 +1,55 @@
+# Gera as páginas do blog (node build.js) sempre que um post ou um texto do site muda,
+# inclusive quando a mudança vem do painel /admin, e grava o resultado no mesmo branch.
+# O commit gerado é o que a Vercel publica (os commits "[painel]" que mexem em posts/ ou content/ ela pula).
+name: Gerar páginas
+
+on:
+  push:
+    paths:
+      - 'posts/**'
+      - 'content/**'
+      - 'build.js'
+      - 'index.html'
+      - 'sobre.html'
+      - 'trabalhos.html'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+concurrency:
+  group: gerar-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - run: node build.js
+
+      - name: Gravar as páginas geradas
+        run: |
+          git add -A blog assets/blog 404.html sitemap.xml feed.xml index.html sobre.html trabalhos.html
+          if git diff --cached --quiet; then
+            echo "Nada mudou nas páginas geradas."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Gera páginas do site"
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase
+          done
+          exit 1
