@@ -12,6 +12,26 @@
       "source": "/projects",
       "destination": "/trabalhos",
       "permanent": true
+    },
+    {
+      "source": "/posts/:path*",
+      "destination": "/blog",
+      "permanent": false
+    },
+    {
+      "source": "/content/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/scripts/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/build.js",
+      "destination": "/",
+      "permanent": false
     }
   ],
   "headers": [

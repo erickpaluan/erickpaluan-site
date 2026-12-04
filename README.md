@@ -94,7 +94,7 @@ O `vercel.json` tem um `ignoreCommand` que pula o deploy dos commits `[painel]` 
 
 Em `dev.erickpaluan.com.br` todas as páginas saem com `X-Robots-Tag: noindex`, para o Google não indexar a versão em construção. O `/admin` também nunca é indexado.
 
-O `.vercelignore` impede que `posts/` (incluindo rascunhos), `scripts/`, `build.js`, `package.json` e este README sejam publicados. Depois do primeiro deploy, confira que `erickpaluan.com.br/posts/_modelo.md`, `erickpaluan.com.br/content/site.json` e `erickpaluan.com.br/build.js` retornam 404.
+O `.vercelignore` precisa deixar o `package.json` no deploy, porque a instalação da Vercel depende dele. Para os arquivos de trabalho não ficarem abertos, o `vercel.json` redireciona `/posts/...` (onde ficam os rascunhos), `/content/...`, `/scripts/...` e `/build.js` para o blog ou para o início. Depois do deploy, confira que `/posts/_modelo.md` cai no blog.
 
 ## Domínio
 

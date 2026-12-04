@@ -1,10 +1,4 @@
 .preview
 README.md
 node_modules
-posts
-content
-scripts
-build.js
-package.json
-package-lock.json
 .github
