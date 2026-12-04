@@ -16,6 +16,7 @@
   --muted: #5f6668;
   --border: #e4e7e8;
   --accent: #26384d; /* azul escuro e mudo, só nos destaques */
+  --nav-idle: #8d9395; /* menu: itens inativos mais claros, o da página atual em azul */
   --on-accent: #fff;
   --paluan-mark: rgba(245, 196, 81, .55); /* amarelo marca-texto: só nos links da Paluan */
   --brand: #1d1d1f;
@@ -37,6 +38,7 @@
   --muted: #9a9a9f;
   --border: #2c2c2e;
   --accent: #9fb4cc;
+  --nav-idle: #6e6e73;
   --on-accent: #111111;
   --paluan-mark: rgba(245, 196, 81, .32);
   --brand: #f2f2f2;
@@ -92,10 +94,10 @@ p { margin: 0 0 16px; }
 .brand { display: grid; text-decoration: none; line-height: 1.5; }
 .brand-name { color: var(--text); font-weight: 500; }
 .brand-role { color: var(--muted); }
-.nav { display: flex; align-items: center; gap: 14px; margin: -10px -8px 0 0; color: var(--muted); }
+.nav { display: flex; align-items: center; gap: 14px; margin: -10px -8px 0 0; color: var(--nav-idle); }
 /* área de toque de 44 px sem mudar o desenho */
 .nav a { position: relative; display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-.nav a[aria-current="page"] { color: var(--accent); }
+.nav a[aria-current="page"] { color: var(--accent); font-weight: 500; }
 .theme-toggle { display: inline-grid; place-items: center; width: 44px; height: 44px; margin-left: -6px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
 .theme-toggle svg { display: block; }
 
