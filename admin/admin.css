@@ -170,7 +170,7 @@ input[type="range"] { width: 100%; accent-color: var(--brand); }
 .live-devices { display: none; gap: 4px; }
 .live-devices button { padding: 1px 10px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--muted); font-size: .82rem; line-height: 1.7; cursor: pointer; }
 .live-devices button[aria-pressed="true"] { border-color: var(--text); color: var(--text); }
-/* celular: "Ver como fica" flutua no canto; nas telas com barra de baixo ele entra na barra, à esquerda */
+/* celular: "Ver prévia" flutua no canto; nas telas com barra de baixo ele entra na barra, à esquerda */
 .live-open { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 30; gap: 8px; background: var(--panel); box-shadow: var(--shadow); }
 .has-dock .live-open { right: auto; left: max(12px, env(safe-area-inset-left)); bottom: calc(10px + env(safe-area-inset-bottom)); border-color: transparent; background: none; box-shadow: none; padding-inline: 8px; }
 /* barra fixa de baixo (celular): Salvar sempre à mão, sem precisar rolar até o topo */
