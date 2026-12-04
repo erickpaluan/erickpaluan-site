@@ -108,13 +108,14 @@
         <form id="editor" class="editor" novalidate>
           <div class="editor-bar">
             <button type="button" class="btn btn-ghost" id="editor-back">← Posts</button>
-            <div class="row">
+            <button type="button" class="btn btn-danger-ghost" id="editor-delete" hidden>Apagar</button>
+            <!-- no celular, esta parte vira a barra fixa de baixo -->
+            <div class="row editor-actions">
               <label class="switch">
                 <input type="checkbox" id="f-draft">
                 <span class="switch-ui" aria-hidden="true"></span>
                 <span>Rascunho</span>
               </label>
-              <button type="button" class="btn btn-danger-ghost" id="editor-delete" hidden>Apagar</button>
               <button type="submit" class="btn btn-primary" id="editor-save">Salvar</button>
             </div>
           </div>
@@ -349,6 +350,8 @@
           </div>
           <button class="btn" type="button" id="pub-refresh">Atualizar</button>
         </div>
+        <!-- no celular, a escolha da versão do site fica aqui (no computador, no topo) -->
+        <div class="pub-branch" id="pub-branch-slot"><span class="field-label">Versão do site que você está editando</span></div>
         <div class="card">
           <ol class="timeline" id="timeline"></ol>
         </div>
@@ -368,7 +371,7 @@
         <div class="live-stage"><iframe id="live-frame" title="Prévia do site" sandbox="allow-same-origin"></iframe></div>
       </aside>
     </main>
-    <button type="button" class="btn btn-primary live-open" id="live-open" hidden>Ver como fica</button>
+    <button type="button" class="btn live-open" id="live-open" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8s2.4-4.5 6.5-4.5S14.5 8 14.5 8 12.1 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg>Ver como fica</button>
   </div>
 
   <div class="toast-area" id="toasts" aria-live="polite"></div>

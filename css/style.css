@@ -87,11 +87,12 @@ p { margin: 0 0 16px; }
 .skip-link:focus { left: 12px; }
 
 /* topo: nome e cargo à esquerda, menu discreto à direita */
-.site-header { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: var(--gap); }
+/* celular: nome e menu na mesma linha (em telas bem estreitas o menu desce) */
+.site-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; column-gap: 16px; margin-bottom: 48px; }
 .brand { display: grid; text-decoration: none; line-height: 1.5; }
 .brand-name { color: var(--text); font-weight: 500; }
 .brand-role { color: var(--muted); }
-.nav { display: flex; align-items: center; gap: 16px; color: var(--muted); }
+.nav { display: flex; align-items: center; gap: 14px; margin: -10px -8px 0 0; color: var(--muted); }
 /* área de toque de 44 px sem mudar o desenho */
 .nav a { position: relative; display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .nav a[aria-current="page"] { color: var(--accent); }
@@ -116,15 +117,17 @@ mark { background: none; color: inherit; }
 /* listas compactas: uma linha por item, linhas finas entre eles e o dado curto à direita */
 .rows { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--border); }
 .row { border-top: 1px solid var(--border); }
-.row > a, .row--label, .row-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: baseline; }
+/* celular: dado curto (data, tipo) embaixo do título; em telas maiores vai para a direita */
+.row > a, .row--label { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+.row-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: baseline; }
 .row > a, .row--label { padding: 11px 0; text-decoration: none; }
 .row-title { overflow: hidden; color: var(--text); text-overflow: ellipsis; }
 .row-meta { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .row-desc { color: var(--muted); }
 .badge { color: var(--muted); }
 /* "Agora": rótulo à esquerda, texto ao lado */
-.row--label { grid-template-columns: 96px minmax(0, 1fr); column-gap: 16px; }
-.row-label { color: var(--muted); }
+.row--label { column-gap: 16px; }
+.row-label { color: var(--muted); font-size: .9rem; }
 /* linhas com detalhes (sobre e trabalhos): cabeçalho em linha, texto embaixo */
 .row--detail { display: grid; gap: 4px; padding: 13px 0 15px; }
 .row--detail .row-title { white-space: normal; }
@@ -237,9 +240,11 @@ h2:hover > .anchor, h3:hover > .anchor, .anchor:focus-visible { opacity: 1; }
 /* ---------- telas maiores (o celular é a base, acima) ---------- */
 @media (min-width: 561px) {
   .site-shell { padding: clamp(32px, 6vw, 64px) 24px 48px; }
-  .site-header { flex-direction: row; justify-content: space-between; gap: 20px; }
-  .nav { gap: 18px; margin-top: -10px; }
-  .row--label { grid-template-columns: 120px minmax(0, 1fr); }
+  .site-header { column-gap: 20px; margin-bottom: var(--gap); }
+  .nav { gap: 18px; margin-right: 0; }
+  .row > a, .row--label { grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: baseline; }
+  .row--label { grid-template-columns: 120px minmax(0, 1fr); column-gap: 16px; }
+  .row-label { font-size: 1rem; }
   .links-line { line-height: 1.65; }
   .row > a .row-title { white-space: nowrap; }
 }

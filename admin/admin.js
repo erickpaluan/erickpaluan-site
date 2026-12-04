@@ -294,7 +294,10 @@
     $('#live-toggle').checked = on;
     refreshLive();
   }
+  // barra fixa de baixo no celular: onde há botão de salvar
+  const DOCK_PANELS = ['editor', 'paginas', 'marca'];
   function refreshLive() {
+    document.body.classList.toggle('has-dock', DOCK_PANELS.includes(currentPanel));
     const active = liveOn && LIVE_PANELS.includes(currentPanel) && !!state.site;
     $('#content').classList.toggle('has-live', active);
     $('#live').hidden = !active;
@@ -317,11 +320,30 @@
   // no celular a prévia abre por cima, num botão
   $('#live-open').addEventListener('click', () => { $('#live').classList.add('is-open'); refreshLive(); });
   $('#live-close').addEventListener('click', () => $('#live').classList.remove('is-open'));
+
+  // celular: a versão do site sai do topo e vai para Publicação
+  const branchEl = $('.branch');
+  const branchHome = branchEl.parentElement;
+  const narrow = window.matchMedia('(max-width: 560px)');
+  const placeBranch = () => { (narrow.matches ? $('#pub-branch-slot') : branchHome).append(branchEl); if (!narrow.matches) branchHome.prepend($('.live-switch'), branchEl); };
+  narrow.addEventListener('change', placeBranch);
+  placeBranch();
+
+  // abas: um degradê na borda avisa que dá para rolar para o lado
+  const tabsEl = $('.tabs');
+  const tabsFade = () => {
+    tabsEl.classList.toggle('fade-end', tabsEl.scrollLeft + tabsEl.clientWidth < tabsEl.scrollWidth - 2);
+    tabsEl.classList.toggle('fade-start', tabsEl.scrollLeft > 2);
+  };
+  tabsEl.addEventListener('scroll', tabsFade, { passive: true });
+  window.addEventListener('resize', tabsFade);
+  tabsFade();
   async function goTab(tab, { force = false } = {}) {
     if (!force && editor.isDirty() && !(await confirmDialog('Sair sem salvar?', 'As mudanças deste post vão se perder.', 'Sair sem salvar'))) return;
     editor.reset();
     currentTab = tab;
     $$('.tab').forEach((t) => (t.dataset.tab === tab ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current')));
+    $(`.tab[data-tab="${tab}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     showPanel(tab);
     if (location.hash !== `#${tab}`) history.replaceState(null, '', `#${tab}`);
     if (tab === 'publicacao') renderTimeline();

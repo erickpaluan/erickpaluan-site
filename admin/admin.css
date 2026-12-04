@@ -170,13 +170,28 @@ input[type="range"] { width: 100%; accent-color: var(--brand); }
 .live-devices { display: none; gap: 4px; }
 .live-devices button { padding: 1px 10px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--muted); font-size: .82rem; line-height: 1.7; cursor: pointer; }
 .live-devices button[aria-pressed="true"] { border-color: var(--text); color: var(--text); }
-.live-open { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 30; box-shadow: var(--shadow); }
+/* celular: "Ver como fica" flutua no canto; nas telas com barra de baixo ele entra na barra, à esquerda */
+.live-open { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 30; gap: 8px; background: var(--panel); box-shadow: var(--shadow); }
+.has-dock .live-open { right: auto; left: max(12px, env(safe-area-inset-left)); bottom: calc(10px + env(safe-area-inset-bottom)); border-color: transparent; background: none; box-shadow: none; padding-inline: 8px; }
+/* barra fixa de baixo (celular): Salvar sempre à mão, sem precisar rolar até o topo */
+.has-dock::after { content: ""; position: fixed; right: 0; bottom: 0; left: 0; z-index: 25; height: calc(64px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); background: rgba(255, 255, 255, .94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.has-dock .content { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+.has-dock .editor-actions, .has-dock #pages-save, .has-dock #brand-save { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 30; width: auto; }
+.has-dock .editor-actions { gap: 14px; }
+.has-dock .toast-area { bottom: calc(76px + env(safe-area-inset-bottom)); }
+/* abas que passam da tela: degradê na borda mostra que dá para rolar */
+.tabs.fade-end { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+.tabs.fade-start { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); }
+.tabs.fade-start.fade-end { -webkit-mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+.pub-branch { display: none; }
+.pub-branch:has(.branch) { display: grid; gap: 8px; padding: 16px 0; border-top: 1px solid var(--border); }
+.pub-branch .branch select { max-width: none; width: 100%; border-radius: var(--radius-sm); }
 .live-stage { display: grid; justify-items: center; min-height: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
 .live-stage iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
 .live-switch { min-height: 44px; margin-right: 2px; color: var(--muted); font-size: .88rem; }
 .live-switch > span:last-child { display: none; }
 .live-switch input:checked + .switch-ui { background: var(--brand); }
-.panel { display: grid; gap: 24px; animation: enter .25s ease-out both; }
+.panel { display: grid; gap: 24px; animation: enter .25s ease-out; /* sem "both": depois de entrar, a barra fixa de baixo fica por cima */ }
 @keyframes enter { from { transform: translateY(4px); opacity: .6; } }
 .panel-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; }
 .panel-head .muted { margin-top: 6px; }
@@ -209,7 +224,10 @@ input[type="range"] { width: 100%; accent-color: var(--brand); }
 
 /* Editor */
 .editor { display: grid; gap: 18px; }
-.editor-bar { position: sticky; top: 64px; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: -8px 0 0; padding: 8px 0; background: var(--bg); }
+.editor-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--bg); }
+.editor-bar #editor-delete { margin-left: auto; }
+.editor-bar > .editor-actions { margin-left: auto; }
+#editor-delete:not([hidden]) + .editor-actions { margin-left: 0; }
 .editor-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: start; }
 .editor-main { display: grid; gap: 12px; min-width: 0; }
 .editor-side { display: grid; gap: 40px; padding-top: 32px; border-top: 1px solid var(--border); }
@@ -328,7 +346,12 @@ mark { padding: 0 .05em; background: linear-gradient(transparent 58%, var(--high
   .post-row .row-title { white-space: nowrap; }
   .repeat-fields.cols-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
   .repeat-fields.cols-3 { grid-template-columns: 90px minmax(0, 1fr) minmax(0, 2fr); }
-  .editor-bar { top: 68px; }
+  .has-dock::after { display: none; }
+  .has-dock .content { padding-bottom: 96px; }
+  .has-dock .editor-actions, .has-dock #pages-save, .has-dock #brand-save { position: static; }
+  .has-dock .toast-area { bottom: max(16px, env(safe-area-inset-bottom)); }
+  .has-dock .live-open { left: auto; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); border-color: var(--border-strong); background: var(--panel); box-shadow: var(--shadow); padding-inline: 18px; }
+  .editor-bar { position: sticky; z-index: 10; top: 68px; margin: -8px 0 0; padding: 8px 0; }
 }
 /* com mouse, os alvos podem ser menores (no toque eles ficam em 44 px) */
 @media (min-width: 561px) and (pointer: fine) {
