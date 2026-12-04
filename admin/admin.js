@@ -728,6 +728,7 @@
       s.redes = s.redes.filter((r) => r.nome && r.url);
       state.work.trilha = state.work.trilha.filter((t) => t.onde);
       state.work.projetos = state.work.projetos.filter((p) => p.titulo);
+      if (state.legacy) { toast(LEGACY_MSG, { error: true }); return; }
       const files = [];
       if (JSON.stringify(before[0]) !== JSON.stringify(s)) files.push({ path: 'content/site.json', text: `${JSON.stringify(s, null, 2)}\n` });
       if (JSON.stringify(before[1]) !== JSON.stringify(state.work)) files.push({ path: 'content/trabalhos.json', text: `${JSON.stringify(state.work, null, 2)}\n` });
@@ -794,8 +795,9 @@
       }
       const img = await fileToImage(isSvg ? new File([svgText], 'icone.svg', { type: 'image/svg+xml' }) : file);
       const png = async (size) => blobToB64(await canvasBlob(drawTo(img, size, size, { fit: 'cover' }), 'image/png'));
-      const [p16, p32, p180, p192, p512] = await Promise.all([16, 32, 180, 192, 512].map(png));
-      if (!isSvg) svgText = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><image width="512" height="512" href="data:image/png;base64,${p512}"/></svg>\n`;
+      const [p16, p32, p128, p180, p192, p512] = await Promise.all([16, 32, 128, 180, 192, 512].map(png));
+      // imagem comum: o SVG leva uma versão de 128 px (a de 512 deixava o ícone com centenas de KB)
+      if (!isSvg) svgText = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><image width="128" height="128" href="data:image/png;base64,${p128}"/></svg>\n`;
       return {
         url: URL.createObjectURL(new Blob([svgText], { type: 'image/svg+xml' })),
         files: [
@@ -854,13 +856,14 @@
       if (photo) {
         const big = Math.min(1080, photo.img.naturalWidth, photo.img.naturalHeight);
         files.push({ path: 'assets/profile.webp', b64: (await prepared(drawTo(photo.img, 320, 320, { zoom: photo.zoom }), 'image/webp', 0.82)).b64 });
-        files.push({ path: 'assets/profile.jpg', b64: (await prepared(drawTo(photo.img, big, big, { zoom: photo.zoom }), 'image/jpeg', 0.86)).b64 });
+        // JPEG não tem transparência: foto sem fundo ganha fundo branco (sem isso, sai preto)
+        files.push({ path: 'assets/profile.jpg', b64: (await prepared(drawTo(photo.img, big, big, { zoom: photo.zoom, background: '#ffffff' }), 'image/jpeg', 0.86)).b64 });
         parts.push('foto de perfil');
       }
       if (icon) { files.push(...icon.files); parts.push('ícone'); }
       if (og) { files.push({ path: 'assets/opengraph-image.png', b64: og.b64 }); parts.push('imagem de compartilhamento'); }
       const nome = $('#b-nome').value.trim();
-      if (nome && nome !== (state.site.nome || '')) {
+      if (nome && nome !== (state.site.nome || '') && !state.legacy) {
         state.site.nome = nome;
         files.push({ path: 'content/site.json', text: `${JSON.stringify(state.site, null, 2)}\n` });
         parts.push('nome');
@@ -906,6 +909,7 @@
   $('#pub-refresh').addEventListener('click', renderTimeline);
 
   // ---------- entrada, saída e carga ----------
+  const LEGACY_MSG = 'Esta versão ainda é o site antigo: dá para trocar posts e imagens, mas os textos das páginas e o nome só funcionam depois de juntar o visual novo.';
   async function loadAll() {
     postsSkeleton();
     await loadTree();
@@ -915,6 +919,9 @@
       state.work = JSON.parse(work || '{}');
     } catch { throw new Error('Os arquivos de content/ estão com erro de formatação. Corrija pelo GitHub.'); }
     state.about = about || '';
+    // versão antiga do site (sem content/): textos e nome não têm onde ir
+    state.legacy = !state.tree.has('content/site.json') || !state.tree.has('content/trabalhos.json');
+    if (state.legacy) toast(LEGACY_MSG, { error: true });
     $('#app-brand').textContent = state.site.nome || 'Painel';
     $('#b-icon-tab-name').textContent = state.site.nome || '';
     pages.fill();
