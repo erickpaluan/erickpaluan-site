@@ -34,9 +34,14 @@
         <button class="theme-toggle" type="button" aria-label="Alternar tema" title="Alternar tema"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
       </nav>
     </header>
-    <main id="conteudo">
+    <main id="conteudo" class="page-blog">
+      <div class="blog-layout">
+      <header class="blog-side">
       <h1>Blog</h1>
       <p class="page-intro">Notas curtas do dia a dia e textos mais longos quando a ideia pede.</p>
+      <a class="text-link" href="../feed.xml">Assinar por RSS</a>
+      </header>
+      <div class="blog-list">
       <section class="month-group">
         <h2 class="month">Outubro de 2026</h2>
         <ul class="post-list">
@@ -78,18 +83,33 @@
         </li>
         </ul>
       </section>
+      </div>
+      </div>
     </main>
     <footer class="site-footer">
-      <p class="footer-paluan">Trabalho com pequenos negócios pela <a href="https://www.frompaluan.com.br" target="_blank" rel="noopener">Paluan</a>.</p>
-      <div class="social-links" aria-label="Redes sociais">
-        <a href="https://www.instagram.com/erickpaluan/" target="_blank" rel="noopener noreferrer">Instagram</a>
-        <a href="https://www.linkedin.com/in/erickpaluan/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a href="https://github.com/erickpaluan" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://x.com/erickpaluan" target="_blank" rel="noopener noreferrer">X</a>
-        <a href="mailto:contato@erickpaluan.com.br">E-mail</a>
-        <a href="../feed.xml">RSS</a>
+      <div class="footer-main">
+        <div class="footer-about">
+          <a class="brand" href="/">Erick Paluan</a>
+          <p class="footer-paluan">Designer. Escrevo sobre o dia a dia e trabalho com pequenos negócios pela <a href="https://www.frompaluan.com.br" target="_blank" rel="noopener">Paluan</a>.</p>
+        </div>
+        <nav class="footer-col" aria-label="Páginas">
+          <p class="footer-title">Páginas</p>
+          <a href="/">Início</a>
+          <a href="/sobre">Sobre</a>
+          <a href="/trabalhos">Trabalhos</a>
+          <a href="/blog">Blog</a>
+        </nav>
+        <div class="footer-col social-links" aria-label="Redes sociais">
+          <p class="footer-title">Contato</p>
+          <a href="mailto:contato@erickpaluan.com.br">E-mail</a>
+          <a href="https://www.instagram.com/erickpaluan/" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="https://www.linkedin.com/in/erickpaluan/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href="https://github.com/erickpaluan" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://x.com/erickpaluan" target="_blank" rel="noopener noreferrer">X</a>
+          <a href="../feed.xml">RSS</a>
+        </div>
       </div>
-      <span>© <span data-year>2026</span> Erick Paluan</span>
+      <p class="footer-bottom">© <span data-year>2026</span> Erick Paluan</p>
     </footer>
   </div>
 </body>
