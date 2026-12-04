@@ -291,10 +291,7 @@ input[type="range"] { width: 100%; accent-color: var(--brand); }
 .sub-select { max-width: 320px; }
 mark { padding: 0 .05em; background: linear-gradient(transparent 58%, var(--highlight) 58%, var(--highlight) 92%, transparent 92%); color: inherit; }
 
-/* Foto e marca */
-.photo-row { display: flex; align-items: center; gap: 18px; }
-.photo-frame { flex: none; width: 112px; height: 112px; overflow: hidden; border-radius: 50%; background: var(--surface); }
-.photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+/* Marca */
 .brand-preview { padding: 16px; border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font: 500 1rem/1.5 var(--font); }
 .icon-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .icon-preview { display: grid; place-items: center; }

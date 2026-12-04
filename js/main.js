@@ -175,3 +175,94 @@
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
   update();
 })();
+
+// Atalhos para o painel (/admin), sem link visível no site:
+// - computador: código Konami (↑ ↑ ↓ ↓ ← → ← → B A) ou botão direito no nome
+// - celular: tocar e segurar o nome
+(() => {
+  const ADMIN = '/admin';
+  const brand = document.querySelector('.brand');
+
+  const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+  let step = 0;
+  addEventListener('keydown', (event) => {
+    if (event.target.closest && event.target.closest('input, textarea, select, [contenteditable]')) return;
+    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    step = key === konami[step] ? step + 1 : (key === konami[0] ? 1 : 0);
+    if (step === konami.length) { step = 0; location.href = ADMIN; }
+  });
+
+  if (!brand) return;
+  let menu = null;
+  const close = () => {
+    if (!menu) return;
+    menu.remove(); menu = null;
+    removeEventListener('pointerdown', onOutside, true);
+    removeEventListener('keydown', onKey);
+    removeEventListener('scroll', close);
+  };
+  const onOutside = (event) => { if (menu && !menu.contains(event.target)) close(); };
+  const onKey = (event) => { if (event.key === 'Escape') { close(); brand.focus(); } };
+  const open = (focusFirst = false) => {
+    close();
+    menu = document.createElement('div');
+    menu.className = 'brand-menu';
+    menu.setAttribute('role', 'menu');
+    menu.innerHTML = `<a role="menuitem" href="${ADMIN}">Abrir o painel</a>`;
+    document.body.appendChild(menu);
+    const rect = brand.getBoundingClientRect();
+    menu.style.left = `${Math.round(rect.left + scrollX)}px`;
+    menu.style.top = `${Math.round(rect.bottom + scrollY + 8)}px`;
+    if (focusFirst) menu.querySelector('a').focus({ preventScroll: true }); // só pelo teclado: no toque e no mouse não aparece o anel de foco
+    addEventListener('pointerdown', onOutside, true);
+    addEventListener('keydown', onKey);
+    addEventListener('scroll', close, { passive: true });
+  };
+
+  // botão direito (e o toque longo no Android, que também dispara contextmenu)
+  brand.addEventListener('contextmenu', (event) => { event.preventDefault(); open(event.clientX === 0 && event.clientY === 0); });
+
+  // toque longo (iPhone não dispara contextmenu): abre o menu e cancela a navegação do toque
+  let timer = null;
+  let opened = false;
+  let start = null;
+  brand.addEventListener('touchstart', (event) => {
+    opened = false;
+    start = event.touches[0];
+    timer = setTimeout(() => { opened = true; open(); if (navigator.vibrate) navigator.vibrate(10); }, 500);
+  }, { passive: true });
+  const cancel = () => clearTimeout(timer);
+  brand.addEventListener('touchmove', (event) => {
+    const t = event.touches[0];
+    if (start && Math.hypot(t.clientX - start.clientX, t.clientY - start.clientY) > 10) cancel();
+  }, { passive: true });
+  brand.addEventListener('touchend', (event) => { cancel(); if (opened) event.preventDefault(); });
+  brand.addEventListener('touchcancel', cancel);
+  brand.addEventListener('click', (event) => { if (opened) { event.preventDefault(); opened = false; } });
+})();
+
+// Segredinho: com o mouse em cima do nome, "Designer" vai trocando; ao sair, volta.
+// Só onde há mouse e sem "reduzir movimento". Leitor de tela usa o aria-label do link e não percebe a troca.
+(() => {
+  const role = document.querySelector('.brand-role');
+  if (!role || !matchMedia('(hover: hover)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const brand = role.closest('.brand');
+  const original = role.textContent;
+  const words = [original, 'Dev', 'Analista', 'Gamer'];
+  let i = 0;
+  let timer = null;
+  const show = (text) => {
+    role.classList.remove('role-swap');
+    void role.offsetWidth;
+    role.textContent = text;
+    role.classList.add('role-swap');
+  };
+  brand.addEventListener('mouseenter', () => {
+    clearInterval(timer);
+    timer = setInterval(() => { i = (i + 1) % words.length; show(words[i]); }, 750);
+  });
+  brand.addEventListener('mouseleave', () => {
+    clearInterval(timer);
+    if (i !== 0) { i = 0; show(original); }
+  });
+})();

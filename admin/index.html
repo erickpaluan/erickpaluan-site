@@ -67,7 +67,7 @@
     <nav class="tabs" aria-label="Seções do painel">
       <button type="button" class="tab" data-tab="posts" aria-current="page">Blog</button>
       <button type="button" class="tab" data-tab="paginas">Páginas</button>
-      <button type="button" class="tab" data-tab="marca">Foto e marca</button>
+      <button type="button" class="tab" data-tab="marca">Marca</button>
       <button type="button" class="tab" data-tab="publicacao">Publicação</button>
     </nav>
 
@@ -284,31 +284,13 @@
       <section class="panel" data-panel="marca" hidden>
         <div class="panel-head">
           <div>
-            <h1>Foto e marca</h1>
-            <p class="muted">A foto, o nome no topo, o ícone da aba e a imagem de compartilhamento.</p>
+            <h1>Marca</h1>
+            <p class="muted">O nome no topo, o ícone da aba e a imagem de compartilhamento.</p>
           </div>
           <button class="btn btn-primary" type="button" id="brand-save" disabled>Salvar</button>
         </div>
 
         <div class="section-grid">
-          <section class="card stack">
-            <h2>Foto de perfil</h2>
-            <div class="photo-row">
-              <div class="photo-frame"><img id="b-photo" alt="Foto de perfil atual" width="112" height="112"></div>
-              <div class="stack-tight">
-                <button type="button" class="btn btn-small" id="b-photo-pick">Trocar foto</button>
-                <span class="field-hint">JPG, PNG ou WebP. O painel recorta no centro e reduz sozinho.</span>
-              </div>
-            </div>
-            <div class="zoom" id="b-photo-zoom" hidden>
-              <label class="field">
-                <span class="field-label">Aproximar</span>
-                <input id="b-zoom" type="range" min="1" max="2.5" step="0.01" value="1">
-              </label>
-            </div>
-            <input type="file" id="b-photo-input" accept="image/*" hidden>
-          </section>
-
           <section class="card stack">
             <h2>Nome no topo</h2>
             <label class="field">

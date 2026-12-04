@@ -835,47 +835,27 @@
 
   // ---------- FOTO E MARCA ----------
   const brand = (() => {
-    let photo = null;   // { img, zoom }
     let icon = null;    // { files: [...], url }
     let og = null;      // { b64, url }
-    const changed = () => !!(photo || icon || og || $('#b-nome').value.trim() !== (state.site.nome || ''));
+    const changed = () => !!(icon || og || $('#b-nome').value.trim() !== (state.site.nome || ''));
     const refresh = () => {
       $('#brand-save').disabled = !changed();
       $('#b-nome-preview').textContent = $('#b-nome').value || 'Seu nome';
       $('#b-icon-tab-name').textContent = $('#b-nome').value || 'Seu nome';
-      $('#b-photo').closest('.card').classList.toggle('is-changed', !!photo);
       $('#b-icon').closest('.card').classList.toggle('is-changed', !!icon);
       $('#b-og').closest('.card').classList.toggle('is-changed', !!og);
       $('#b-nome').closest('.card').classList.toggle('is-changed', $('#b-nome').value.trim() !== (state.site.nome || ''));
     };
     async function render() {
       $('#b-nome').value = state.site.nome || '';
-      photo = null; icon = null; og = null;
-      $('#b-photo-zoom').hidden = true;
+      icon = null; og = null;
       refresh();
       const set = async (sel, path) => { const url = await imageUrl(path).catch(() => null); if (url) $(sel).src = url; };
-      set('#b-photo', state.tree.has('assets/profile.webp') ? 'assets/profile.webp' : 'assets/profile.jpg');
       set('#b-icon', 'assets/favicon.svg');
       set('#b-icon-tab', 'assets/favicon.svg');
       set('#b-og', 'assets/opengraph-image.png');
     }
-    function drawPhoto() {
-      const canvas = drawTo(photo.img, 224, 224, { zoom: photo.zoom });
-      $('#b-photo').src = canvas.toDataURL('image/png');
-    }
     $('#b-nome').addEventListener('input', refresh);
-    $('#b-photo-pick').addEventListener('click', () => $('#b-photo-input').click());
-    $('#b-photo-input').addEventListener('change', async (e) => {
-      const file = e.target.files[0]; e.target.value = '';
-      if (!file) return;
-      try {
-        photo = { img: await fileToImage(file), zoom: 1 };
-        $('#b-zoom').value = 1;
-        $('#b-photo-zoom').hidden = false;
-        drawPhoto(); refresh();
-      } catch (err) { toast(err.message, { error: true }); }
-    });
-    $('#b-zoom').addEventListener('input', (e) => { if (photo) { photo.zoom = +e.target.value; drawPhoto(); } });
 
     // ícone: SVG é usado como está; PNG vira SVG com a imagem dentro. Gera PNGs e o .ico.
     async function buildIcon(file) {
@@ -945,13 +925,6 @@
     $('#brand-save').addEventListener('click', () => busy($('#brand-save'), async () => {
       const files = [];
       const parts = [];
-      if (photo) {
-        const big = Math.min(1080, photo.img.naturalWidth, photo.img.naturalHeight);
-        files.push({ path: 'assets/profile.webp', b64: (await prepared(drawTo(photo.img, 320, 320, { zoom: photo.zoom }), 'image/webp', 0.82)).b64 });
-        // JPEG não tem transparência: foto sem fundo ganha fundo branco (sem isso, sai preto)
-        files.push({ path: 'assets/profile.jpg', b64: (await prepared(drawTo(photo.img, big, big, { zoom: photo.zoom, background: '#ffffff' }), 'image/jpeg', 0.86)).b64 });
-        parts.push('foto de perfil');
-      }
       if (icon) { files.push(...icon.files); parts.push('ícone'); }
       if (og) { files.push({ path: 'assets/opengraph-image.png', b64: og.b64 }); parts.push('imagem de compartilhamento'); }
       const nome = $('#b-nome').value.trim();
