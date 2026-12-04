@@ -240,3 +240,29 @@
   brand.addEventListener('touchcancel', cancel);
   brand.addEventListener('click', (event) => { if (opened) { event.preventDefault(); opened = false; } });
 })();
+
+// Segredinho: com o mouse em cima do nome, "Designer" vai trocando; ao sair, volta.
+// Só onde há mouse e sem "reduzir movimento". Leitor de tela usa o aria-label do link e não percebe a troca.
+(() => {
+  const role = document.querySelector('.brand-role');
+  if (!role || !matchMedia('(hover: hover)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const brand = role.closest('.brand');
+  const original = role.textContent;
+  const words = [original, 'Dev', 'Analista', 'Escritor', 'Gamer'];
+  let i = 0;
+  let timer = null;
+  const show = (text) => {
+    role.classList.remove('role-swap');
+    void role.offsetWidth;
+    role.textContent = text;
+    role.classList.add('role-swap');
+  };
+  brand.addEventListener('mouseenter', () => {
+    clearInterval(timer);
+    timer = setInterval(() => { i = (i + 1) % words.length; show(words[i]); }, 750);
+  });
+  brand.addEventListener('mouseleave', () => {
+    clearInterval(timer);
+    if (i !== 0) { i = 0; show(original); }
+  });
+})();

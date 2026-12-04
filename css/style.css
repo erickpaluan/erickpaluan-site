@@ -99,6 +99,9 @@ p { margin: 0 0 16px; }
 .brand-menu a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: var(--text); text-decoration: none; background: none; }
 .brand-menu a:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 @keyframes brand-menu-in { from { opacity: 0; transform: translateY(-4px); } }
+.brand-role { display: inline-block; }
+.role-swap { animation: role-swap .3s ease-out; }
+@keyframes role-swap { from { opacity: 0; transform: translateY(5px); } }
 @media (prefers-reduced-motion: reduce) { .brand-menu { animation: none; } }
 .nav { display: flex; align-items: center; gap: 14px; margin: -10px -8px 0 0; color: var(--nav-idle); }
 /* área de toque de 44 px sem mudar o desenho */
