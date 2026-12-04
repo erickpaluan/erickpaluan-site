@@ -309,20 +309,12 @@
     list.innerHTML = items.map((p) => {
       const isNote = p.data.tipo === 'nota';
       const title = isNote ? plainText(p.body).slice(0, 140) || 'Nota sem texto' : p.data.title || 'Sem título';
-      const thumbPath = `assets/blog/${p.slug}-thumb.webp`;
+      // uma linha por post, como no blog: título à esquerda; rascunho e data à direita
       return `<li class="post-row"><button type="button" data-slug="${esc(p.slug)}">
-        <span class="row-thumb" data-thumb="${state.tree.has(thumbPath) ? esc(thumbPath) : ''}">${isNote ? 'Nota' : 'Texto'}</span>
-        <span class="row-main">
-          <span class="row-title${isNote ? ' is-note' : ''}">${esc(title)}</span>
-          <span class="row-meta">${esc(fmtDate(p.data.date))}${p.data.tags?.length ? ` · ${esc(p.data.tags.join(', '))}` : ''}</span>
-        </span>
-        <span class="pill ${p.data.draft ? 'pill-draft' : 'pill-ok'}">${p.data.draft ? 'Rascunho' : 'Publicado'}</span>
+        <span class="row-title">${isNote ? '<span class="row-kind">Nota</span> ' : ''}${esc(title)}</span>
+        <span class="row-meta">${p.data.draft ? '<span class="row-draft">Rascunho</span> · ' : ''}${esc(fmtDate(p.data.date))}</span>
       </button></li>`;
     }).join('');
-    $$('[data-thumb]', list).forEach(async (el) => {
-      if (!el.dataset.thumb) return;
-      try { const url = await imageUrl(el.dataset.thumb); if (url) el.innerHTML = `<img src="${url}" alt="">`; } catch { /* sem miniatura */ }
-    });
   }
   function postsSkeleton() {
     $('#post-rows').hidden = false;
@@ -639,10 +631,16 @@
     remove: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
   };
   // lista editável genérica: fields = [{ key, label, type?, rows? }]
-  function repeater(container, items, fields, { cols = '', blank = {} } = {}) {
+  // collapse = { title, meta }: cada item vira uma linha (título à esquerda, dado à direita) que abre ao clicar
+  function repeater(container, items, fields, { cols = '', blank = {}, collapse = null } = {}) {
+    const open = new Set();
+    const head = (item, i) => (collapse ? `<button type="button" class="repeat-head" data-act="toggle" aria-expanded="${open.has(item)}">
+          <span class="row-title">${esc(item[collapse.title] || 'Sem título')}</span><span class="row-meta">${esc(item[collapse.meta] || '')}</span>
+        </button>` : '');
     const render = () => {
-      container.innerHTML = items.map((item, i) => `<div class="repeat-item" data-i="${i}">
-        <div class="repeat-fields ${cols}">${fields.map((fd) => `<label class="field"><span class="${fd.hideLabel ? 'visually-hidden' : 'field-label'}">${esc(fd.label)}</span>${fd.rows
+      container.classList.toggle('is-collapsible', !!collapse);
+      container.innerHTML = items.map((item, i) => `<div class="repeat-item${collapse && !open.has(item) ? ' is-closed' : ''}" data-i="${i}">
+        ${head(item, i)}<div class="repeat-fields ${cols}">${fields.map((fd) => `<label class="field"><span class="${fd.hideLabel ? 'visually-hidden' : 'field-label'}">${esc(fd.label)}</span>${fd.rows
           ? `<textarea rows="${fd.rows}" data-key="${fd.key}" placeholder="${esc(fd.placeholder || '')}">${esc(item[fd.key])}</textarea>`
           : `<input type="${fd.type || 'text'}" data-key="${fd.key}" value="${esc(item[fd.key])}" placeholder="${esc(fd.placeholder || '')}">`}</label>`).join('')}</div>
         <div class="repeat-tools">
@@ -654,19 +652,28 @@
     };
     container.addEventListener('input', (e) => {
       const row = e.target.closest('[data-i]');
-      if (row && e.target.dataset.key) items[+row.dataset.i][e.target.dataset.key] = e.target.value;
+      if (row && e.target.dataset.key) {
+        items[+row.dataset.i][e.target.dataset.key] = e.target.value;
+        // mantém a linha do título em dia enquanto digita
+        if (collapse && [collapse.title, collapse.meta].includes(e.target.dataset.key)) {
+          const it = items[+row.dataset.i];
+          row.querySelector('.repeat-head .row-title').textContent = it[collapse.title] || 'Sem título';
+          row.querySelector('.repeat-head .row-meta').textContent = it[collapse.meta] || '';
+        }
+      }
     });
     container.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act]');
       if (!b) return;
       const i = +b.closest('[data-i]').dataset.i;
+      if (b.dataset.act === 'toggle') { if (open.has(items[i])) open.delete(items[i]); else open.add(items[i]); }
       if (b.dataset.act === 'remove') items.splice(i, 1);
       if (b.dataset.act === 'up' && i > 0) [items[i - 1], items[i]] = [items[i], items[i - 1]];
       if (b.dataset.act === 'down' && i < items.length - 1) [items[i + 1], items[i]] = [items[i], items[i + 1]];
       render();
     });
     render();
-    return { add() { items.push({ ...blank }); render(); const last = container.lastElementChild; last?.querySelector('input, textarea')?.focus(); }, render };
+    return { add() { const it = { ...blank }; items.push(it); open.add(it); render(); const last = container.lastElementChild; last?.querySelector('input, textarea')?.focus(); }, render };
   }
 
   const pages = (() => {
@@ -684,6 +691,9 @@
     }
     $('.subnav').addEventListener('click', (e) => { const b = e.target.closest('button[data-sub]'); if (b) showSub(b.dataset.sub); });
     showSub('inicio');
+    // linha fina embaixo do topo só depois de rolar, como no site
+    const topbar = $('.topbar');
+    addEventListener('scroll', () => topbar.classList.toggle('is-scrolled', scrollY > 4), { passive: true });
     function fill() {
       const s = state.site, w = state.work;
       s.inicio ||= {}; s.agora ||= { itens: [] }; s.agora.itens ||= []; s.paluan ||= {}; s.redes ||= [];
@@ -698,9 +708,9 @@
       reps.agora = repeater($('#p-agora'), s.agora.itens, [{ key: 'rotulo', label: 'Rótulo', placeholder: 'Lendo' }, { key: 'texto', label: 'Texto', placeholder: 'o que você está lendo agora' }], { cols: 'cols-2' });
       reps.trilha = repeater($('#p-trilha'), w.trilha, [{ key: 'quando', label: 'Quando', placeholder: 'ano' }, { key: 'onde', label: 'Onde', placeholder: 'Empresa' }, { key: 'o_que', label: 'O que fez' }], { cols: 'cols-3' });
       reps.projetos = repeater($('#p-projetos'), w.projetos, [
-        { key: 'tipo', label: 'Tipo', placeholder: 'Marca e campanhas' }, { key: 'titulo', label: 'Cliente ou projeto (o título do cartão)', placeholder: 'CEARP' },
+        { key: 'tipo', label: 'Tipo', placeholder: 'Marca e campanhas' }, { key: 'titulo', label: 'Cliente ou projeto', placeholder: 'CEARP' },
         { key: 'texto', label: 'O que foi feito', rows: 3, placeholder: 'Site institucional e o departamento de TI montados do zero.' }, { key: 'resultado', label: 'Resultado', placeholder: 'O que mudou para o cliente.' },
-        { key: 'link', label: 'Link (opcional)', placeholder: '/blog/meu-post ou https://…' }]);
+        { key: 'link', label: 'Link (opcional)', placeholder: '/blog/meu-post ou https://…' }], { collapse: { title: 'titulo', meta: 'tipo' } });
       reps.redes = repeater($('#p-redes'), s.redes, [{ key: 'nome', label: 'Nome', placeholder: 'Instagram' }, { key: 'url', label: 'Endereço', type: 'url', placeholder: 'https://' }], { cols: 'cols-2' });
       titlePreview();
       snapshot = collect();
