@@ -16,6 +16,7 @@
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <link rel="manifest" href="../assets/site.webmanifest">
   <link rel="preload" href="../assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/bricolage-grotesque-600-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="alternate" type="application/rss+xml" title="Blog — Erick Paluan" href="../feed.xml">
   <link rel="stylesheet" href="../css/style.css">
   <script src="../js/main.js" defer></script>
@@ -27,17 +28,19 @@
     <header class="site-header">
       <a class="brand" href="/" aria-label="Erick Paluan — início">Erick Paluan</a>
       <nav class="nav" aria-label="Navegação principal">
-        <a href="/projects">Projetos</a>
+        <a href="/sobre">Sobre</a>
+        <a href="/trabalhos">Trabalhos</a>
         <a href="/blog" aria-current="page">Blog</a>
         <button class="theme-toggle" type="button" aria-label="Alternar tema" title="Alternar tema"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
       </nav>
     </header>
     <main id="conteudo">
       <h1>Blog</h1>
-      <p class="page-intro">Anotações sobre o que estou aprendendo, ideias que estou organizando e reflexões sobre design, tecnologia e trabalho.</p>
-      <div class="tag-filter" hidden aria-label="Filtrar por tag"><button type="button" data-filter="" aria-pressed="true">Todos</button><button type="button" data-filter="aprendizado" aria-pressed="false">aprendizado</button><button type="button" data-filter="carreira" aria-pressed="false">carreira</button><button type="button" data-filter="design" aria-pressed="false">design</button><button type="button" data-filter="projetos" aria-pressed="false">projetos</button><button type="button" data-filter="reflexoes" aria-pressed="false">reflexoes</button><button type="button" data-filter="reflexões" aria-pressed="false">reflexões</button></div>
-      <ul class="post-list">
-        <li class="post-item" data-tags="design|projetos|reflexoes">
+      <p class="page-intro">Notas curtas do dia a dia e textos mais longos quando a ideia pede.</p>
+      <section class="month-group">
+        <h2 class="month">Outubro de 2026</h2>
+        <ul class="post-list">
+        <li class="post-item" data-tipo="texto" data-tags="design|projetos|reflexoes">
           <a href="/blog/shhh">
             <span class="thumb"><img src="../assets/blog/shhh-thumb.webp" width="96" height="96" alt="" loading="lazy" decoding="async"></span>
             <span class="post-item-body">
@@ -49,7 +52,7 @@
             </span>
           </a>
         </li>
-        <li class="post-item" data-tags="design|projetos|carreira">
+        <li class="post-item" data-tipo="texto" data-tags="design|projetos|carreira">
           <a href="/blog/windows10-mobile-concept">
             <span class="thumb"><img src="../assets/blog/windows10-mobile-concept-thumb.webp" width="96" height="96" alt="" loading="lazy" decoding="async"></span>
             <span class="post-item-body">
@@ -61,7 +64,7 @@
             </span>
           </a>
         </li>
-        <li class="post-item" data-tags="reflexões|aprendizado">
+        <li class="post-item" data-tipo="texto" data-tags="reflexões|aprendizado">
           <a href="/blog/por-que-resolvi-comecar-a-escrever">
             <span class="thumb"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg></span>
             <span class="post-item-body">
@@ -73,14 +76,16 @@
             </span>
           </a>
         </li>
-      </ul>
+        </ul>
+      </section>
     </main>
     <footer class="site-footer">
+      <p class="footer-paluan">Trabalho com pequenos negócios pela <a href="https://www.frompaluan.com.br" target="_blank" rel="noopener">Paluan</a>.</p>
       <div class="social-links" aria-label="Redes sociais">
-        <a href="https://github.com/erickpaluan" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://www.linkedin.com/in/erickpaluan/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a href="https://x.com/erickpaluan" target="_blank" rel="noopener noreferrer">X</a>
         <a href="https://www.instagram.com/erickpaluan/" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a href="https://www.linkedin.com/in/erickpaluan/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://github.com/erickpaluan" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://x.com/erickpaluan" target="_blank" rel="noopener noreferrer">X</a>
         <a href="mailto:contato@erickpaluan.com.br">E-mail</a>
         <a href="../feed.xml">RSS</a>
       </div>

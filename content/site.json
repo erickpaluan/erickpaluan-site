@@ -1,0 +1,25 @@
+{
+  "inicio": {
+    "titulo": "Oi, eu sou o Erick. Desenho coisas que deixam o trabalho mais leve.",
+    "destaque": "trabalho mais leve",
+    "texto": "Sou designer há 15 anos. Já criei marcas, sites, um design system que uma equipe usa todo dia há mais de dez anos e até um conceito de tela que a Microsoft notou. Aqui eu escrevo sobre o dia a dia, o que estou aprendendo e o que estou construindo."
+  },
+  "agora": {
+    "atualizado": "2026-12-04",
+    "itens": [
+      { "rotulo": "Trabalhando", "texto": "na Paluan, com pequenos negócios que querem crescer sem tanta bagunça." },
+      { "rotulo": "Aprendendo", "texto": "a escrever melhor, um post curto por semana." }
+    ]
+  },
+  "paluan": {
+    "texto": "Tem um negócio pequeno travado por processo, organização ou presença? É isso que eu resolvo com a Paluan.",
+    "botao": "Conhecer a Paluan"
+  },
+  "email": "contato@erickpaluan.com.br",
+  "redes": [
+    { "nome": "Instagram", "url": "https://www.instagram.com/erickpaluan/" },
+    { "nome": "LinkedIn", "url": "https://www.linkedin.com/in/erickpaluan/" },
+    { "nome": "GitHub", "url": "https://github.com/erickpaluan" },
+    { "nome": "X", "url": "https://x.com/erickpaluan" }
+  ]
+}
