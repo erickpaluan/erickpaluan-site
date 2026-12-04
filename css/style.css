@@ -65,7 +65,6 @@ p { margin: 0 0 16px; }
 
 /* links dentro do texto: traço embaixo em repouso; no hover o traço some e o link ganha fundo azul com texto claro */
 .intro p a, .block p a, .page-head p a, .prose a, .article-body a, .post-cta a, .work-result a, .links-line a {
-  border-radius: 3px;
   text-decoration: underline;
   text-decoration-color: var(--accent);
   text-decoration-thickness: 1px;
