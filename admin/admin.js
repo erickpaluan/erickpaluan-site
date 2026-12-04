@@ -274,10 +274,49 @@
   // ---------- navegação ----------
   let currentTab = 'posts';
   const panels = () => $$('[data-panel]');
+  let currentPanel = 'posts';
   function showPanel(name) {
+    currentPanel = name;
     panels().forEach((p) => { p.hidden = p.dataset.panel !== name; });
     window.scrollTo(0, 0);
+    refreshLive();
   }
+
+  // ---------- prévia ao vivo ----------
+  // coluna da direita com a página do site; liga e desliga no topo e lembra a escolha neste aparelho
+  const live = window.createLivePreview({ readText, root: $('#live') });
+  let liveOn = store.get('painel.previa') !== 'off';
+  let liveTimer = 0;
+  const LIVE_PANELS = ['posts', 'editor', 'paginas'];
+  function setLive(on) {
+    liveOn = on;
+    store.set('painel.previa', on ? 'on' : 'off');
+    $('#live-toggle').checked = on;
+    refreshLive();
+  }
+  function refreshLive() {
+    const active = liveOn && LIVE_PANELS.includes(currentPanel) && !!state.site;
+    $('#content').classList.toggle('has-live', active);
+    $('#live').hidden = !active;
+    $('#live-open').hidden = !active;
+    if (!active) { $('#live').classList.remove('is-open'); return; }
+    if (currentPanel === 'posts') live.blog({ posts: state.posts.filter((p) => !p.data.draft).map(live.toPost) });
+    if (currentPanel === 'editor') editor.showLive();
+    if (currentPanel === 'paginas') pages.showLive();
+  }
+  // atualiza enquanto digita (com uma pausa curta para não pesar)
+  const scheduleLive = () => { clearTimeout(liveTimer); liveTimer = setTimeout(refreshLive, 120); };
+  ['input', 'change'].forEach((ev) => $('#content').addEventListener(ev, scheduleLive));
+  $('#content').addEventListener('click', (e) => { if (e.target.closest('button')) scheduleLive(); });
+  $('#live-toggle').addEventListener('change', (e) => setLive(e.target.checked));
+  $('#live-toggle').checked = liveOn;
+  $$('#live [data-device]').forEach((b) => b.addEventListener('click', () => {
+    $$('#live [data-device]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    $('#live').dataset.device = b.dataset.device;
+  }));
+  // no celular a prévia abre por cima, num botão
+  $('#live-open').addEventListener('click', () => { $('#live').classList.add('is-open'); refreshLive(); });
+  $('#live-close').addEventListener('click', () => $('#live').classList.remove('is-open'));
   async function goTab(tab, { force = false } = {}) {
     if (!force && editor.isDirty() && !(await confirmDialog('Sair sem salvar?', 'As mudanças deste post vão se perder.', 'Sair sem salvar'))) return;
     editor.reset();
@@ -609,7 +648,24 @@
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && !$('[data-panel="editor"]').hidden) { e.preventDefault(); form.requestSubmit(); }
     });
 
-    return { open, reset, isDirty };
+    // prévia ao vivo do post como vai ficar no site
+    function showLive() {
+      const tags = f.tags.value.split(',').map((t) => t.trim()).filter(Boolean);
+      const p = live.toPost({ slug: f.slug.value, data: { tipo: kind(), title: kind() === 'texto' ? f.title.value : '', date: f.date.value, tags: kind() === 'texto' ? tags : [], draft: f.draft.checked }, body: f.body.value });
+      if (kind() === 'texto' && !f.title.value) p.title = '';
+      p.coverUrl = cover?.url && f.bgPost.checked ? cover.url : '';
+      p.imageAlt = f.alt.value;
+      live.post(p, state.site?.nome || 'Erick Paluan', {
+        after(doc) {
+          for (const img of doc.querySelectorAll('.article-body img[data-src]')) {
+            const src = img.dataset.src;
+            if (pendingImages.has(src)) { img.src = pendingImages.get(src).url; continue; }
+            imageUrl(`posts/images/${src}`).then((url) => { if (url) img.src = url; }).catch(() => {});
+          }
+        },
+      });
+    }
+    return { open, reset, isDirty, showLive };
   })();
 
   $('#new-note').addEventListener('click', () => editor.open(null, 'nota'));
@@ -682,7 +738,8 @@
     const val = (id) => $(id).value;
     // prévia do parágrafo de abertura, igual ao site (primeira frase + continuação)
     function titlePreview() {
-      $('#p-intro-preview').textContent = [val('#p-titulo').trim(), val('#p-texto').trim()].filter(Boolean).join(' ') || 'Escreva a apresentação acima.';
+      const el = $('#p-intro-preview');
+      if (el) el.textContent = [val('#p-titulo').trim(), val('#p-texto').trim()].filter(Boolean).join(' ') || 'Escreva a apresentação acima.';
     }
     // subnavegação: mostra uma parte do site por vez
     function showSub(key) {
@@ -750,7 +807,17 @@
       fill();
       toast('Páginas salvas. Vão ao ar em um ou dois minutos.');
     }).catch((err) => toast(err.message, { error: true })));
-    return { fill, isDirty: () => !!snapshot && collect() !== snapshot };
+    // prévia ao vivo: a página da parte escolhida (Agora e Contato rolam até a seção)
+    let sub = 'inicio';
+    function showLive() {
+      collect();
+      const data = { site: state.site, work: state.work, about: state.about, posts: state.posts.map(live.toPost) };
+      if (sub === 'inicio' || sub === 'agora') live.home(data, { scrollTo: sub === 'agora' ? 'agora' : null });
+      if (sub === 'trabalhos') live.trabalhos(data);
+      if (sub === 'sobre' || sub === 'contato') live.sobre(data, { scrollTo: sub === 'contato' ? 'contato' : null });
+    }
+    $('.subnav').addEventListener('click', (e) => { const b = e.target.closest('button[data-sub]'); if (b) { sub = b.dataset.sub; showLive(); } });
+    return { fill, showLive, isDirty: () => !!snapshot && collect() !== snapshot };
   })();
 
   // ---------- FOTO E MARCA ----------
@@ -937,8 +1004,10 @@
     $('#app-brand').textContent = state.site.nome || 'Painel';
     $('#b-icon-tab-name').textContent = state.site.nome || '';
     pages.fill();
+    live.reset();
     await loadPosts();
     renderPostList();
+    refreshLive();
     if (currentTab === 'marca') brand.render();
     if (currentTab === 'publicacao') renderTimeline();
   }

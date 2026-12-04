@@ -18,7 +18,7 @@
   --faint: #8a9193;
   --border: #e4e7e8;
   --border-strong: #d3d7d8;
-  --column: 720px;
+  --column: 1240px;
   --gap: clamp(48px, 7vw, 72px);
   --gutter: max(20px, calc((100% - var(--column)) / 2));
   --brand: #26384d;
@@ -154,6 +154,28 @@ input[type="range"] { width: 100%; accent-color: var(--brand); }
 @keyframes pulse { 50% { opacity: .35; } }
 
 .content { width: min(calc(var(--column) + 40px), 100%); margin: 0 auto; padding: 40px 20px 96px; }
+/* sem a prévia, o conteúdo fica numa coluna confortável de ler */
+.content:not(.has-live) > .panel { max-width: 760px; }
+.content:not(.has-live) > [data-panel="marca"] { max-width: none; }
+[data-panel="marca"] .section-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; }
+/* com a prévia: editor à esquerda, site à direita */
+.content.has-live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 56px; align-items: start; }
+.content.has-live > .panel { grid-column: 1; grid-row: 1; }
+.has-live #preview-toggle { display: none; }
+.live { grid-column: 2; grid-row: 1; position: sticky; top: 72px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; height: calc(100vh - 96px); height: calc(100dvh - 96px); }
+.live-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: .88rem; }
+.live-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live-path { margin-left: 4px; color: var(--faint); font-family: var(--mono); font-size: .82rem; }
+.live-devices { display: flex; gap: 4px; }
+.live-devices button { padding: 1px 10px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--muted); font-size: .82rem; line-height: 1.7; cursor: pointer; }
+.live-devices button[aria-pressed="true"] { border-color: var(--text); color: var(--text); }
+.live-close, .live-open { display: none !important; }
+.live-stage { display: grid; justify-items: center; min-height: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.live-stage iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+.live[data-device="mobile"] .live-stage { padding: 16px 0; }
+.live[data-device="mobile"] iframe { width: 390px; max-width: 100%; border: 1px solid var(--border); border-radius: 22px; }
+.live-switch { margin-right: 8px; color: var(--muted); font-size: .88rem; }
+.live-switch input:checked + .switch-ui { background: var(--brand); }
 .panel { display: grid; gap: 24px; animation: enter .25s ease-out both; }
 @keyframes enter { from { transform: translateY(4px); opacity: .6; } }
 .panel-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; }
@@ -291,7 +313,23 @@ mark { padding: 0 .05em; background: linear-gradient(transparent 58%, var(--high
 .dialog form { display: grid; gap: 14px; }
 
 
+/* telas estreitas: uma coluna; a prévia abre por cima com o botão "Ver como fica" */
+@media (max-width: 1000px) {
+  .content.has-live { display: block; }
+  .live { position: fixed; inset: 0; z-index: 40; height: auto; padding: 12px 16px 16px; background: var(--bg); }
+  .live:not(.is-open) { display: none; }
+  .live-close { display: inline-flex !important; }
+  .live-open:not([hidden]) { display: inline-flex !important; position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 30; box-shadow: var(--shadow); }
+  .live-devices { display: none; }
+  .live[data-device] .live-stage { padding: 0; }
+  .live[data-device] iframe { width: 100%; border: 0; border-radius: 0; }
+  [data-panel="marca"] .section-grid { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 560px) {
+  .live-switch > span:last-child { display: none; }
+  .live-switch { margin-right: 2px; }
+  .topbar { gap: 8px; }
+  .branch select { max-width: 150px; padding-right: 24px; text-overflow: ellipsis; }
   h1 { font-size: 1.6rem; }
   .app-tag, #view-site { display: none; }
   .content { padding-top: 28px; }

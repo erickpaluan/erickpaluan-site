@@ -10,6 +10,7 @@
   <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/admin/admin.css">
   <script src="/admin/vendor/marked.umd.js" defer></script>
+  <script src="/admin/preview.js" defer></script>
   <script src="/admin/admin.js" defer></script>
   <title>Painel — Erick Paluan</title>
 </head>
@@ -53,6 +54,11 @@
         <span class="app-tag">Painel</span>
       </div>
       <div class="topbar-right">
+        <label class="switch live-switch" title="Mostrar ao lado como fica no site">
+          <input type="checkbox" id="live-toggle">
+          <span class="switch-ui" aria-hidden="true"></span>
+          <span>Prévia</span>
+        </label>
         <label class="branch" title="Versão do site que você está editando">
           <span class="visually-hidden">Versão</span>
           <select id="branch"></select>
@@ -218,7 +224,6 @@
               <span class="field-label">Continuação</span>
               <textarea id="p-texto" rows="4"></textarea>
             </label>
-            <div class="intro-preview" aria-live="polite"><span class="field-label">Como fica no site</span><p id="p-intro-preview"></p></div>
           </section>
 
           <section class="card stack" data-sub="agora">
@@ -350,7 +355,20 @@
         <p class="field-hint pub-hint">Depois de salvar, o GitHub gera as páginas e a Vercel publica. Leva um ou dois minutos.</p>
       </section>
 
+      <!-- PRÉVIA AO VIVO -->
+      <aside class="live" id="live" data-device="desktop" aria-label="Prévia ao vivo" hidden>
+        <div class="live-bar">
+          <span class="live-label">Como fica <span class="live-path" data-live-path>/</span></span>
+          <div class="live-devices" role="group" aria-label="Tamanho da tela">
+            <button type="button" data-device="desktop" aria-pressed="true">Computador</button>
+            <button type="button" data-device="mobile" aria-pressed="false">Celular</button>
+          </div>
+          <button type="button" class="btn btn-small live-close" id="live-close">Fechar</button>
+        </div>
+        <div class="live-stage"><iframe id="live-frame" title="Prévia do site" sandbox="allow-same-origin"></iframe></div>
+      </aside>
     </main>
+    <button type="button" class="btn btn-primary live-open" id="live-open" hidden>Ver como fica</button>
   </div>
 
   <div class="toast-area" id="toasts" aria-live="polite"></div>
