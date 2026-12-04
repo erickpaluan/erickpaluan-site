@@ -248,7 +248,7 @@
   if (!role || !matchMedia('(hover: hover)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const brand = role.closest('.brand');
   const original = role.textContent;
-  const words = [original, 'Dev', 'Analista', 'Escritor', 'Gamer'];
+  const words = [original, 'Dev', 'Analista', 'Gamer'];
   let i = 0;
   let timer = null;
   const show = (text) => {
