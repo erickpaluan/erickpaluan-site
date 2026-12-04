@@ -3,7 +3,7 @@
   const button = document.querySelector('.theme-toggle');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let storedTheme = null;
-  try { storedTheme = localStorage.getItem('theme'); } catch (e) { /* sem armazenamento: usa o tema do sistema */ }
+  try { storedTheme = localStorage.getItem('theme'); } catch (e) { /* sem armazenamento: fica no tema claro */ }
 
   if (storedTheme === 'light' || storedTheme === 'dark') {
     root.dataset.theme = storedTheme;
@@ -13,7 +13,7 @@
     let turns = 0;
     let fadeTimer;
     button.addEventListener('click', () => {
-      const current = root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      const current = root.dataset.theme === 'dark' ? 'dark' : 'light'; // o site abre sempre no claro
       const next = current === 'dark' ? 'light' : 'dark';
       if (!reduceMotion) {
         // troca de tema com transição suave das cores e meia-volta no ícone
@@ -34,7 +34,7 @@
   });
 })();
 
-// Filtro de tags na lista do blog (sem JS, a lista continua completa)
+// Filtro Tudo / Notas / Textos na lista do blog (sem JS, a lista continua completa)
 (() => {
   const bar = document.querySelector('.tag-filter');
   if (!bar) return;
@@ -43,10 +43,10 @@
   bar.addEventListener('click', (event) => {
     const btn = event.target.closest('button[data-filter]');
     if (!btn) return;
-    const tag = btn.dataset.filter;
+    const kind = btn.dataset.filter;
     bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
     items.forEach((item) => {
-      const hide = !!tag && !item.dataset.tags.split('|').includes(tag);
+      const hide = !!kind && item.dataset.tipo !== kind;
       const wasHidden = item.hidden;
       item.hidden = hide;
       if (wasHidden && !hide) { // reaparece com um leve fade
@@ -54,6 +54,10 @@
         void item.offsetWidth;
         item.classList.add('reveal');
       }
+    });
+    // meses que ficaram sem nenhum post visível somem junto
+    document.querySelectorAll('.month-group').forEach((group) => {
+      group.hidden = !group.querySelector('.post-item:not([hidden])');
     });
   });
 })();
@@ -79,7 +83,7 @@
   update();
 })();
 
-// Abrindo o site direto do arquivo (file://), onde "/projects" não existe: converte os links para arquivos reais.
+// Abrindo o site direto do arquivo (file://), onde "/trabalhos" não existe: converte os links para arquivos reais.
 // Na internet (e no "npm run dev") isto não faz nada.
 (() => {
   if (location.protocol !== 'file:') return;
@@ -149,4 +153,25 @@
     link.textContent = target.label;
     suggest.hidden = false;
   }
+})();
+
+// Botão "voltar ao topo": aparece depois de rolar uma tela
+(() => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'to-top';
+  button.setAttribute('aria-label', 'Voltar ao topo');
+  button.title = 'Voltar ao topo';
+  button.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  document.body.appendChild(button);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  button.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    const skip = document.querySelector('.brand');
+    if (skip) skip.focus({ preventScroll: true });
+  });
+  let queued = false;
+  const update = () => { queued = false; button.classList.toggle('is-visible', scrollY > innerHeight * 0.8); };
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
 })();

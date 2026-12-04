@@ -1,12 +1,46 @@
 {
-  "trilha": [],
+  "trilha": [
+    { "quando": "Hoje", "onde": "Paluan", "o_que": "fundador. Processos, marca e presença para pequenos negócios." },
+    { "quando": "10+ anos", "onde": "Gráfica de grande porte", "o_que": "design system usado todo dia pela equipe de criação." },
+    { "quando": "", "onde": "CEARP", "o_que": "site institucional e departamento de TI criados do zero." },
+    { "quando": "", "onde": "MADIL Carreiras", "o_que": "liderança de design, marca e campanhas." },
+    { "quando": "2016", "onde": "Microsoft", "o_que": "conceito de UX para o Windows 10 Mobile reconhecido." }
+  ],
   "projetos": [
     {
-      "tipo": "Integração de IA",
-      "titulo": "o nome vai na onde?",
-      "texto": "DTP comunicação visual",
-      "resultado": "setores começaram a usar IA no dia a dia.",
-      "link": "#"
+      "tipo": "Site e infraestrutura",
+      "titulo": "CEARP",
+      "texto": "Site institucional, hospedagem e manutenção, e o departamento de TI montado do zero.",
+      "resultado": "Uma instituição que passou a ter estrutura digital própria.",
+      "link": ""
+    },
+    {
+      "tipo": "Marca e campanhas",
+      "titulo": "MADIL Carreiras",
+      "texto": "Identidade visual, campanhas digitais e materiais da empresa, com o departamento de design sob minha liderança.",
+      "resultado": "Uma marca só, do cartão ao anúncio.",
+      "link": ""
+    },
+    {
+      "tipo": "Design system",
+      "titulo": "Gráfica de grande porte",
+      "texto": "Um sistema de modelos e regras para a equipe de criação parar de recomeçar cada arte do zero.",
+      "resultado": "Em uso diário há mais de dez anos.",
+      "link": ""
+    },
+    {
+      "tipo": "Conceito de interface",
+      "titulo": "Windows 10 Mobile",
+      "texto": "Redesenho da tela de atualização para conversar com a versão de computador.",
+      "resultado": "Reconhecido pela Microsoft em 2016.",
+      "link": "/blog/windows10-mobile-concept"
+    },
+    {
+      "tipo": "Wallpaper",
+      "titulo": "Shhh",
+      "texto": "Uma frase interna das builds do Windows 8 sobre o wallpaper do Windows 10.",
+      "resultado": "Mais de 30 mil downloads no WallpaperHub.",
+      "link": "/blog/shhh"
     }
   ]
 }

@@ -13,7 +13,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PREVIEW = join(ROOT, '.preview');
 const PORT = Number(process.env.PORT) || 3000;
 // o que o .vercelignore não deixa ir ao ar também não é servido aqui
-const PRIVATE = new Set(['posts', 'scripts', 'build.js', 'package.json', 'package-lock.json', 'README.md', 'node_modules']);
+const PRIVATE = new Set(['posts', 'content', 'scripts', 'build.js', 'package.json', 'package-lock.json', 'README.md', 'node_modules']);
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
@@ -64,7 +64,7 @@ const server = createServer(async (req, res) => {
     return;
   }
   // mesmos redirecionamentos da Vercel (vercel.json)
-  if (path === '/projetos') return redirect('/projects');
+  if (path === '/projetos' || path === '/projects') return redirect('/trabalhos');
   if (path.endsWith('.html')) return redirect(path.slice(0, -5).replace(/\/index$/, '') || '/');
   if (path.length > 1 && path.endsWith('/')) return redirect(path.slice(0, -1));
 
@@ -100,9 +100,10 @@ const watchDir = (dir, onChange) => { try { watch(join(ROOT, dir), onChange); } 
 
 watchDir('posts', rebuild);
 watchDir('posts/images', rebuild);
+watchDir('content', rebuild);
 watchDir('css', reload);
 watchDir('js', reload);
-watch(ROOT, (_, file) => { if (['build.js', 'index.html', 'projects.html'].includes(file)) rebuild(); });
+watch(ROOT, (_, file) => { if (['build.js', 'index.html', 'sobre.html', 'trabalhos.html'].includes(file)) rebuild(); });
 
 server.on('error', (e) => {
   console.error(e.code === 'EADDRINUSE' ? `A porta ${PORT} já está em uso. Tente: PORT=3001 npm run dev` : e.message);

@@ -2,6 +2,26 @@
 
 Site estático em HTML, CSS e JavaScript nativos. O **blog é gerado a partir de arquivos Markdown** por um script pequeno (`build.js`). O mesmo script mantém cabeçalho, rodapé e `<head>` iguais em todas as páginas e gera a página 404, o `sitemap.xml` e o `feed.xml`.
 
+## Painel (/admin)
+
+O jeito mais fácil de mexer no site: abra **/admin** (ex.: `dev.erickpaluan.com.br/admin`) no computador ou no celular.
+
+- **Posts**: escreva notas curtas e textos, com prévia, imagens (cole, arraste ou escolha), capa, tags e rascunho.
+- **Páginas**: textos do início (com o trecho de marca-texto), "Agora", chamada da Paluan, sobre, "Por onde passei", trabalhos, e-mail e redes.
+- **Foto e marca**: foto de perfil (recorta e reduz sozinho), nome no topo, ícone da aba (gera todos os tamanhos e o `.ico`) e imagem de compartilhamento.
+- **Publicação**: o que mudou e se já foi gerado.
+
+O painel não tem servidor: ele grava direto no GitHub, com uma **chave de acesso** que vale só para este repositório. Para criar a chave (uma vez):
+
+1. GitHub → Settings → Developer settings → [Fine-grained tokens](https://github.com/settings/personal-access-tokens/new).
+2. *Repository access*: **Only select repositories** → `erickpaluan-site`.
+3. *Permissions*: **Contents: Read and write** e **Actions: Read-only**.
+4. Cole a chave na tela de entrada do painel. Ela fica só naquele navegador. Se perder o aparelho, revogue a chave no GitHub.
+
+No topo do painel você escolhe a versão que está editando: `dev` (dev.erickpaluan.com.br) ou `main` (o site no ar).
+
+Cada "Salvar" vira um commit com `[painel]` no começo. O GitHub Actions (`.github/workflows/gerar-site.yml`) roda o `build.js` e grava as páginas geradas; a Vercel publica esse commit. Leva um ou dois minutos.
+
 ## Começar (uma vez)
 
 ```
@@ -19,6 +39,10 @@ npm run dev
 Abre um servidor em http://localhost:3000 que **imita a Vercel**: endereços sem `.html`, página 404 e arquivos privados bloqueados. Mostra os rascunhos (só ali), regenera o blog e recarrega a página sozinho quando você salva um `.md`, o CSS, o JS ou o `build.js`.
 
 > Abrir o `index.html` com dois cliques **não funciona mais**: os links são absolutos (`/blog`, `/projects`) para funcionarem com endereços limpos. Use `npm run dev`.
+
+## Escrever uma nota
+
+Notas são posts curtos do dia a dia, sem título. Copie `posts/_modelo-nota.md`, mantenha `tipo: nota` e escreva o texto. Na lista do blog a nota aparece inteira (ou um trecho), agrupada por mês, e o filtro Notas / Textos aparece quando há os dois tipos.
 
 ## Escrever um artigo
 
@@ -41,19 +65,22 @@ O gerador reduz para no máximo 1200 px de largura, converte para WebP e define 
 
 ## Estrutura
 
-- `index.html`, `projects.html`: páginas principais. O texto é seu; só os trechos entre `<!-- site:... -->` são gerados, não edite esses
+- `index.html`, `sobre.html`, `trabalhos.html`: moldes das páginas principais. Os trechos entre `<!-- site:... -->` são gerados, não edite esses
+- `content/site.json`, `content/sobre.md`, `content/trabalhos.json`: **os textos das páginas** (o painel edita estes arquivos)
+- `admin/`: o painel (`index.html`, `admin.css`, `admin.js` e o `marked` em `admin/vendor/`)
+- `.github/workflows/gerar-site.yml`: gera as páginas quando um post ou texto muda
 - `posts/*.md`: **artigos do blog (é aqui que você escreve)**
 - `posts/images/`: imagens dos artigos (originais, qualquer tamanho)
 - `build.js`: gerador. **Para mudar o menu, o rodapé ou os links de redes sociais, edite aqui** e rode `npm run blog`
 - `scripts/dev.js`: servidor local do `npm run dev`
 - `blog/`, `assets/blog/`, `404.html`, `sitemap.xml`, `feed.xml`: **gerados**, não edite à mão
 - `css/style.css`, `js/main.js`: estilos e comportamento (tema, filtro de tags, progresso de leitura, sugestões do 404)
-- `assets/`: imagens, ícones e a fonte Inter (`assets/fonts/`, licença OFL incluída)
+- `assets/`: imagens, ícones e as fontes Inter e Bricolage Grotesque (`assets/fonts/`, licenças OFL incluídas)
 - `vercel.json`: endereços sem `.html`, redirecionamentos e cache da fonte
 
-## Projetos
+## Trabalhos
 
-Cada projeto em `projects.html` é um cartão com um ícone no topo. Para usar uma imagem no lugar, coloque o arquivo em `assets/projects/` (proporção 16:9, uns 640 px de largura) e troque o `<svg>` dentro de `.project-media` por `<img src="assets/projects/nome.jpg" alt="" width="640" height="360" loading="lazy">`. Para um novo projeto, copie um `<article class="project">` inteiro.
+A página `/trabalhos` (antiga `/projects`, que agora redireciona) é gerada de `content/trabalhos.json`: cada trabalho tem tipo, nome, o que foi feito, resultado e um link opcional. Pelo painel: aba **Páginas**.
 
 ## Página 404
 
@@ -63,7 +90,11 @@ Gerada pelo `build.js` (`404.html`) e usada pela Vercel em qualquer endereço qu
 
 Na Vercel, **não configure comando de build nem diretório de saída**: o HTML já vai pronto no repositório.
 
-O `.vercelignore` impede que `posts/` (incluindo rascunhos), `scripts/`, `build.js`, `package.json` e este README sejam publicados. Depois do primeiro deploy, confira que `erickpaluan.com.br/posts/_modelo.md` e `erickpaluan.com.br/build.js` retornam 404.
+O `vercel.json` tem um `ignoreCommand` que pula o deploy dos commits `[painel]` que mexem em `posts/` ou `content/`, porque logo em seguida o GitHub Actions grava as páginas geradas e esse é o commit que vale publicar. Commits do painel que só trocam imagens (foto, ícone) são publicados direto.
+
+Em `dev.erickpaluan.com.br` todas as páginas saem com `X-Robots-Tag: noindex`, para o Google não indexar a versão em construção. O `/admin` também nunca é indexado.
+
+O `.vercelignore` precisa deixar o `package.json` no deploy, porque a instalação da Vercel depende dele. Para os arquivos de trabalho não ficarem abertos, o `vercel.json` redireciona `/posts/...` (onde ficam os rascunhos), `/content/...`, `/scripts/...` e `/build.js` para o blog ou para o início. Depois do deploy, confira que `/posts/_modelo.md` cai no blog.
 
 ## Domínio
 

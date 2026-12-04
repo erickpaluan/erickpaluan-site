@@ -1,13 +1,84 @@
 {
+  "ignoreCommand": "sh -c \"git log -1 --pretty=%s | grep -q '^\\[painel\\]' && ! git diff --quiet HEAD^ HEAD -- posts content\"",
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/projetos", "destination": "/projects", "permanent": true }
+    {
+      "source": "/projetos",
+      "destination": "/trabalhos",
+      "permanent": true
+    },
+    {
+      "source": "/projects",
+      "destination": "/trabalhos",
+      "permanent": true
+    },
+    {
+      "source": "/posts/:path*",
+      "destination": "/blog",
+      "permanent": false
+    },
+    {
+      "source": "/content/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/scripts/:path*",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/build.js",
+      "destination": "/",
+      "permanent": false
+    }
   ],
   "headers": [
     {
       "source": "/assets/fonts/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "dev.erickpaluan.com.br"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/admin(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
     }
   ]
 }

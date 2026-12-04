@@ -1,6 +1,7 @@
 // Gerador do site: lê posts/*.md e escreve blog/*.html, blog/index.html,
 // sitemap.xml e feed.xml, e mantém cabeçalho, rodapé e <head> iguais em todas as páginas
-// (trechos entre marcadores <!-- site:... --> de index.html e projects.html). Uso:
+// (trechos entre marcadores <!-- site:... --> de index.html, sobre.html e trabalhos.html).
+// Os textos editáveis (início, agora, sobre, trabalhos, redes) vêm de content/, que o painel /admin altera. Uso:
 //   node build.js            -> só posts publicados
 //   node build.js --drafts   -> inclui rascunhos (draft: true), mas escreve só em .preview/
 //                               (nunca nos arquivos que vão ao ar). É o que o "npm run dev" usa.
@@ -14,17 +15,34 @@ process.on('uncaughtException', (e) => { console.error(`\nErro: ${e.message}\n`)
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const SITE = 'https://erickpaluan.com.br';
-const AUTHOR = 'Erick Paluan';
 const INCLUDE_DRAFTS = process.argv.includes('--drafts');
 // Com --drafts tudo é escrito em .preview/, para um rascunho nunca ir parar no commit por engano
 const OUT = INCLUDE_DRAFTS ? join(ROOT, '.preview') : ROOT;
-const PAGES = ['/', '/projects']; // páginas estáticas que entram no sitemap (endereços sem .html: cleanUrls da Vercel)
+const PAGES = ['/', '/sobre', '/trabalhos']; // páginas estáticas que entram no sitemap (endereços sem .html: cleanUrls da Vercel)
+const PALUAN = 'https://www.frompaluan.com.br';
+const MONTHS = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+// ---------- conteúdo editável (content/) ----------
+const readJson = async (file) => {
+  try { return JSON.parse(await readFile(join(ROOT, 'content', file), 'utf8')); }
+  catch (e) { throw new Error(`content/${file}: ${e.code === 'ENOENT' ? 'arquivo não encontrado' : 'JSON inválido (' + e.message + ')'}.`); }
+};
+const CONTENT = await readJson('site.json');
+const WORK = await readJson('trabalhos.json');
+const ABOUT_MD = await readFile(join(ROOT, 'content', 'sobre.md'), 'utf8');
+const AUTHOR = CONTENT.nome || 'Erick Paluan'; // nome no topo, nos títulos e no RSS
 
 // ---------- utilidades ----------
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const slugify = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const fmtDate = (d) => new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' }).format(d);
 const isoDay = (d) => d.toISOString().slice(0, 10);
+const shortMonth = (d) => MONTHS[d.getUTCMonth()].slice(0, 3).toLowerCase();
+const monthYear = (d) => `${shortMonth(d)} ${d.getUTCFullYear()}`; // out 2026
+const dayMonth = (d) => `${d.getUTCDate()} ${shortMonth(d)}`; // 13 out
+const monthLabel = (d) => `${MONTHS[d.getUTCMonth()]} de ${d.getUTCFullYear()}`;
+const plain = (md) => md.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[#>*_`~]/g, '').replace(/\s+/g, ' ').trim();
+const excerpt = (text, max = 220) => (text.length > max ? `${text.slice(0, max).replace(/\s+\S*$/, '')}…` : text);
 
 function parseFrontmatter(raw, file) {
   const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
@@ -40,6 +58,8 @@ function parseFrontmatter(raw, file) {
     if (key === 'tags') {
       if (/^\[|\]$/.test(val)) throw new Error(`${file}: tire os colchetes das tags. Escreva em uma linha, separadas por vírgula:  tags: ideias, estudos`);
       val = val.split(',').map((t) => t.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
+    } else if (key === 'tipo') {
+      if (val !== 'nota' && val !== 'texto') throw new Error(`${file}: "tipo" deve ser nota ou texto.`);
     } else if (key === 'draft' || key === 'bg-post') {
       if (val !== 'true' && val !== 'false') throw new Error(`${file}: "${key}" deve ser true ou false.`);
       val = val === 'true';
@@ -83,7 +103,7 @@ function renderMarkdown(post) {
 
 // ---------- peças compartilhadas (fonte única para todas as páginas) ----------
 // p = prefixo até a raiz para arquivos (css, js, imagens): '' na raiz, '../' em blog/ e '/' na página 404.
-// Links entre páginas são sempre absolutos e sem .html (/projects, /blog, /blog/meu-post).
+// Links entre páginas são sempre absolutos e sem .html (/trabalhos, /blog, /blog/meu-post).
 const headAssets = (p) => `<link rel="icon" href="${p}assets/favicon.svg" type="image/svg+xml">
   <link rel="alternate icon" href="${p}assets/favicon.ico">
   <link rel="apple-touch-icon" href="${p}assets/apple-touch-icon.png">
@@ -95,41 +115,48 @@ const headAssets = (p) => `<link rel="icon" href="${p}assets/favicon.svg" type="
 
 const THEME_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>';
 
-// current: 'projects' | 'blog' | null
+// current: 'sobre' | 'trabalhos' | 'blog' | null
+const navLink = (href, label, key, current) => `<a href="${href}"${current === key ? ' aria-current="page"' : ''}>${label}</a>`;
 const siteHeader = (current) => `<header class="site-header">
-      <a class="brand" href="/" aria-label="${AUTHOR} — início">${AUTHOR}</a>
+      <a class="brand" href="/" aria-label="${AUTHOR} — início"><span class="brand-name">${AUTHOR}</span><span class="brand-role">${esc(CONTENT.cargo || 'Designer')}</span></a>
       <nav class="nav" aria-label="Navegação principal">
-        <a href="/projects"${current === 'projects' ? ' aria-current="page"' : ''}>Projetos</a>
-        <a href="/blog"${current === 'blog' ? ' aria-current="page"' : ''}>Blog</a>
+        ${navLink('/sobre', 'Sobre', 'sobre', current)}
+        ${navLink('/trabalhos', 'Trabalhos', 'trabalhos', current)}
+        ${navLink('/blog', 'Blog', 'blog', current)}
         <button class="theme-toggle" type="button" aria-label="Alternar tema" title="Alternar tema">${THEME_ICON}</button>
       </nav>
     </header>`;
 
+const socialLinks = () => [
+  ...(CONTENT.email ? [`<a href="mailto:${esc(CONTENT.email)}">E-mail</a>`] : []),
+  ...(CONTENT.redes || []).filter((r) => r.nome && r.url).map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.nome)}</a>`),
+];
+
 const siteFooter = (p) => `<footer class="site-footer">
-      <div class="social-links" aria-label="Redes sociais">
-        <a href="https://github.com/erickpaluan" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://www.linkedin.com/in/erickpaluan/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a href="https://x.com/erickpaluan" target="_blank" rel="noopener noreferrer">X</a>
-        <a href="https://www.instagram.com/erickpaluan/" target="_blank" rel="noopener noreferrer">Instagram</a>
-        <a href="mailto:contato@erickpaluan.com.br">E-mail</a>
-        <a href="${p}feed.xml">RSS</a>
-      </div>
       <span>© <span data-year>${new Date().getFullYear()}</span> ${AUTHOR}</span>
+      <a href="${p}feed.xml">RSS</a>
     </footer>`;
 
 const THUMB_ICON = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>';
 
-// assets: prefixo até a raiz do site, a partir da página que mostra a lista
-const postItem = (post, assets = '../') => `<li class="post-item" data-tags="${esc(post.tags.join('|'))}">
+const postItem = (post, short = false) => {
+  const meta = short ? dayMonth(post.date) : monthYear(post.date);
+  return post.isNote ? noteItem(post, meta) : textItem(post, meta);
+};
+
+// nota: sem título nem miniatura; o próprio texto (ou um trecho) aparece na lista
+// meta: o dado curto à direita ("out 2026" no início, "13 out" na lista do blog, que já agrupa por mês)
+const noteItem = (post, meta) => `<li class="row row--nota" data-tipo="nota">
           <a href="/blog/${post.slug}">
-            <span class="thumb">${post.image ? `<img src="${assets}assets/blog/${post.slug}-thumb.webp" width="96" height="96" alt="" loading="lazy" decoding="async">` : THUMB_ICON}</span>
-            <span class="post-item-body">
-              <span class="post-item-head">
-                <span class="post-item-title">${esc(post.title)}${post.draft ? ' <em>(rascunho)</em>' : ''}</span>
-                <time datetime="${isoDay(post.date)}">${fmtDate(post.date)}</time>
-              </span>
-              <span class="post-item-desc">${esc(post.description)}</span>
-            </span>
+            <span class="row-title"><span class="badge">Nota</span> ${esc(post.summary)}${post.draft ? ' <em>(rascunho)</em>' : ''}</span>
+            <time class="row-meta" datetime="${isoDay(post.date)}">${meta}</time>
+          </a>
+        </li>`;
+
+const textItem = (post, meta) => `<li class="row" data-tipo="texto" data-tags="${esc(post.tags.join('|'))}">
+          <a href="/blog/${post.slug}">
+            <span class="row-title">${esc(post.title)}${post.draft ? ' <em>(rascunho)</em>' : ''}</span>
+            <time class="row-meta" datetime="${isoDay(post.date)}">${meta}</time>
           </a>
         </li>`;
 
@@ -170,31 +197,52 @@ ${body}
 
 const tagList = (tags) => (tags.length ? `<ul class="tags" aria-label="Tags">${tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '');
 
+const postCta = `<aside class="post-cta">
+          <p>Escrito por ${AUTHOR}. Se você tem um negócio pequeno travado por processo, organização ou presença, é isso que eu resolvo com a <a href="${PALUAN}" target="_blank" rel="noopener">Paluan</a>.</p>
+        </aside>`;
+
 function postPage(p) {
-  const body = `      <article class="article">
+  const head = p.isNote
+    ? `<h1 class="note-heading"><span class="badge">Nota</span> · <time datetime="${isoDay(p.date)}">${fmtDate(p.date)}</time></h1>${p.draft ? '\n        <p class="post-meta"><strong>rascunho</strong></p>' : ''}`
+    : `<h1>${esc(p.title)}</h1>
+        <p class="post-meta"><time datetime="${isoDay(p.date)}">${fmtDate(p.date)}</time> · ${p.minutes} min de leitura${p.draft ? ' · <strong>rascunho</strong>' : ''}</p>`;
+  const body = `      <article class="article${p.isNote ? ' article--nota' : ''}">
         <a class="back-link" href="/blog">← Blog</a>
-        <h1>${esc(p.title)}</h1>
-        <p class="post-meta"><time datetime="${isoDay(p.date)}">${fmtDate(p.date)}</time> · ${p.minutes} min de leitura${p.draft ? ' · <strong>rascunho</strong>' : ''}</p>
+        ${head}
         ${tagList(p.tags)}${p.image && p.cover ? `
         <figure class="article-cover"><img src="../assets/blog/${p.slug}-cover.webp" width="1200" height="630" alt="${esc(p.imageAlt)}" decoding="async"></figure>` : ''}
         <div class="article-body">
 ${p.html}
         </div>
+        ${postCta}
       </article>`;
   return layout({ title: `${p.title} — ${AUTHOR}`, description: p.description, path: `/blog/${p.slug}`, type: 'article', noindex: p.draft, ogImage: p.image ? `${SITE}/assets/blog/${p.slug}-og.jpg` : undefined, body });
 }
 
 function indexPage(posts) {
-  const allTags = [...new Set(posts.flatMap((p) => p.tags))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  const filters = allTags.length
-    ? `      <div class="tag-filter" hidden aria-label="Filtrar por tag"><button type="button" data-filter="" aria-pressed="true">Todos</button>${allTags.map((t) => `<button type="button" data-filter="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>\n`
+  // o filtro só aparece quando há notas e textos ao mesmo tempo
+  const hasBoth = posts.some((p) => p.isNote) && posts.some((p) => !p.isNote);
+  const filters = hasBoth
+    ? `      <div class="tag-filter" hidden role="group" aria-label="Filtrar posts"><button type="button" data-filter="" aria-pressed="true">Tudo</button><button type="button" data-filter="nota" aria-pressed="false">Notas</button><button type="button" data-filter="texto" aria-pressed="false">Textos</button></div>\n`
     : '';
+  // posts agrupados por mês, do mais novo para o mais antigo
+  const groups = [];
+  for (const p of posts) {
+    const label = monthLabel(p.date);
+    if (!groups.length || groups[groups.length - 1].label !== label) groups.push({ label, posts: [] });
+    groups[groups.length - 1].posts.push(p);
+  }
   const list = posts.length
-    ? `      <ul class="post-list">\n${posts.map((p) => '        ' + postItem(p)).join('\n')}\n      </ul>`
-    : '      <p class="empty-state">Nenhum artigo publicado ainda.</p>';
-  const body = `      <h1>Blog</h1>
-      <p class="page-intro">Anotações sobre o que estou aprendendo, ideias que estou organizando e reflexões sobre design, tecnologia e trabalho.</p>
-${filters}${list}`;
+    ? groups.map((g) => `      <section class="block month-group">
+        <h2 class="block-title">${g.label}</h2>
+        <ul class="rows">\n${g.posts.map((p) => '        ' + postItem(p, true)).join('\n')}\n        </ul>
+      </section>`).join('\n')
+    : '      <p class="empty-state">Nenhum post publicado ainda.</p>';
+  const body = `      <header class="page-head">
+        <h1>Blog</h1>
+        <p>Notas curtas do dia a dia e textos mais longos quando a ideia pede. Também por <a href="../feed.xml">RSS</a>.</p>
+${filters}      </header>
+${list}`;
   return layout({ title: `Blog — ${AUTHOR}`, description: 'Anotações, aprendizados e reflexões de Erick Paluan sobre design, tecnologia e trabalho.', path: '/blog', current: true, body });
 }
 
@@ -242,19 +290,25 @@ async function loadPosts() {
   const posts = [];
   for (const file of files) {
     const { data, body: rawBody } = parseFrontmatter(await readFile(join(dir, file), 'utf8'), file);
-    if (!data.title) throw new Error(`${file}: falta "title" no cabeçalho.`);
-    if (!data.description) throw new Error(`${file}: falta "description" no cabeçalho.`);
+    const isNote = data.tipo === 'nota';
     const date = new Date(`${data.date}T12:00:00Z`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(data.date || '') || Number.isNaN(date.getTime())) throw new Error(`${file}: "date" deve ser AAAA-MM-DD (ex.: 2026-10-09).`);
+    // notas não precisam de título nem de descrição: usam a data e o próprio texto
+    if (!data.title && !isNote) throw new Error(`${file}: falta "title" no cabeçalho.`);
+    if (!data.description && !isNote) throw new Error(`${file}: falta "description" no cabeçalho.`);
+    const title = data.title || `Nota de ${fmtDate(date)}`;
     // a página já mostra o título como H1: remove um "# Título" repetido no início do corpo
-    const body = rawBody.replace(/^\s*#\s+(.+?)\s*\r?\n/, (all, h) => (h.trim().toLowerCase() === data.title.trim().toLowerCase() ? '' : all));
+    const body = rawBody.replace(/^\s*#\s+(.+?)\s*\r?\n/, (all, h) => (h.trim().toLowerCase() === title.trim().toLowerCase() ? '' : all));
+    const text = plain(body);
     const updated = data.updated ? new Date(`${data.updated}T12:00:00Z`) : null;
     const draft = data.draft === true;
     if (draft && !INCLUDE_DRAFTS) continue;
     posts.push({
       slug: slugify(file.replace(/\.md$/, '')),
-      title: data.title,
-      description: data.description,
+      isNote,
+      title,
+      description: data.description || excerpt(text, 155),
+      summary: data.description || excerpt(text),
       tags: data.tags || [],
       date, updated, draft,
       image: data.image || null,
@@ -280,25 +334,116 @@ const inject = (html, name, content) => {
   return html.replace(re, () => `<!-- site:${name} -->\n  ${content}\n  <!-- /site:${name} -->`);
 };
 
-function homeLatest(published, assets = '') {
+// seção no estilo "título pequeno + conteúdo", com bastante espaço entre elas
+const HOME_LIMIT = 4;
+const seeAll = (total, href, label) => (total > HOME_LIMIT ? `\n        <a class="more" href="${href}">${label}</a>` : '');
+const block = (id, title, inner) => `<section class="block" aria-labelledby="${id}">
+        <h2 class="block-title" id="${id}">${title}</h2>
+        ${inner}
+      </section>`;
+
+function homeLatest(published) {
   if (!published.length) return '';
-  return `<section class="home-posts" aria-labelledby="recentes">
-        <h2 id="recentes">Escritos recentes</h2>
-        <ul class="post-list">
-${published.slice(0, 3).map((p) => '          ' + postItem(p, assets)).join('\n')}
-        </ul>
-        <a class="text-link" href="/blog">Ver todos os artigos →</a>
+  return block('recentes', 'Blog', `<ul class="rows">
+${published.slice(0, HOME_LIMIT).map((p) => '          ' + postItem(p)).join('\n')}
+        </ul>${seeAll(published.length, '/blog', 'Ver todos os posts')}`);
+}
+
+// ---------- seções geradas a partir de content/ ----------
+// marca-texto amarelo: envolve a primeira ocorrência de "destaque" no título com <mark>
+const withHighlight = (title, mark) => {
+  const t = esc(title);
+  if (!mark) return t;
+  const m = esc(mark);
+  const i = t.indexOf(m);
+  return i < 0 ? t : `${t.slice(0, i)}<mark>${m}</mark>${t.slice(i + m.length)}`;
+};
+
+// apresentação: um parágrafo só (título + texto do painel, sem destaque)
+function homeIntro() {
+  const c = CONTENT.inicio || {};
+  const text = [c.titulo, c.texto].filter(Boolean).map((t) => esc(t.trim())).join(' ');
+  return `<section class="intro">
+        <p>${text || AUTHOR}</p>
       </section>`;
 }
 
+function homeNow() {
+  const a = CONTENT.agora || {};
+  const items = (a.itens || []).filter((i) => i.rotulo || i.texto);
+  if (!items.length) return '';
+  const when = a.atualizado ? new Date(`${a.atualizado}T12:00:00Z`) : null;
+  const note = when && !Number.isNaN(when.getTime()) ? `\n        <p class="block-note">Atualizado em <time datetime="${isoDay(when)}">${fmtDate(when)}</time>.</p>` : '';
+  return block('agora', 'Agora', `<ul class="rows rows--plain">
+${items.map((i) => `          <li class="row row--label"><span class="row-label">${esc(i.rotulo || '')}</span><span class="row-text">${esc(i.texto || '')}</span></li>`).join('\n')}
+        </ul>${note}`);
+}
+
+function homeWork() {
+  const all = (WORK.projetos || []).filter((w) => w.titulo);
+  if (!all.length) return '';
+  return block('trabalhos-inicio', 'Trabalhos', `<ul class="rows">
+${all.slice(0, HOME_LIMIT).map((w) => `          <li class="row"><a href="/trabalhos#${slugify(w.titulo)}"><span class="row-title">${esc(w.titulo)}</span><span class="row-meta">${esc(w.tipo || '')}</span></a></li>`).join('\n')}
+        </ul>${seeAll(all.length, '/trabalhos', 'Ver todos os trabalhos')}`);
+}
+
+function paluanBlock() {
+  const c = CONTENT.paluan || {};
+  return block('paluan', 'Paluan', `<p>${esc(c.texto || '')} <a href="${PALUAN}" target="_blank" rel="noopener">${esc(c.botao || 'Conhecer a Paluan')} ↗</a></p>`);
+}
+
+function homeMore() {
+  const links = socialLinks();
+  if (!links.length) return '';
+  return block('mais', 'Mais', `<p class="links-line">${links.join('<span aria-hidden="true"> · </span>')}</p>`);
+}
+
+function aboutBody() {
+  const trail = (WORK.trilha || []).filter((t) => t.onde);
+  return `<div class="prose">
+${marked.parse(ABOUT_MD)}
+        </div>${trail.length ? `
+        ${block('trilha', 'Por onde passei', `<ul class="rows rows--plain">
+${trail.map((t) => `            <li class="row row--detail"><span class="row-head"><span class="row-title">${esc(t.onde)}</span><span class="row-meta">${esc(t.quando || '')}</span></span>${t.o_que ? `<span class="row-desc">${esc(t.o_que)}</span>` : ''}</li>`).join('\n')}
+          </ul>`)}` : ''}${socialLinks().length ? `
+        ${block('contato', 'Contato', `<p class="links-line">${socialLinks().join('<span aria-hidden="true"> · </span>')}</p>`)}` : ''}`;
+}
+
+function workList() {
+  const items = (WORK.projetos || []).filter((w) => w.titulo);
+  return `<ul class="rows rows--plain work-list">
+${items.map((w) => {
+    const external = /^https?:/.test(w.link || '');
+    const link = w.link ? ` <a href="${esc(w.link)}"${external ? ' target="_blank" rel="noopener"' : ''}>Ler a história${external ? ' ↗' : ''}</a>` : '';
+    return `          <li class="row row--detail work" id="${slugify(w.titulo)}">
+            <span class="row-head"><h2 class="row-title">${esc(w.titulo)}</h2><span class="row-meta">${esc(w.tipo || '')}</span></span>
+            <p class="row-desc">${esc(w.texto || '')}</p>${w.resultado || link ? `
+            <p class="work-result">${esc(w.resultado || '')}${link}</p>` : ''}
+          </li>`;
+  }).join('\n')}
+        </ul>`;
+}
+
 async function updateStaticPages(published) {
-  const pages = [{ file: 'index.html', current: null }, { file: 'projects.html', current: 'projects' }];
+  const pages = [{ file: 'index.html', current: null }, { file: 'sobre.html', current: 'sobre' }, { file: 'trabalhos.html', current: 'trabalhos' }];
   for (const { file, current } of pages) {
     let html = await readFile(join(ROOT, file), 'utf8');
     html = inject(html, 'head', headAssets(''));
     html = inject(html, 'header', siteHeader(current));
     html = inject(html, 'footer', siteFooter(''));
-    if (file === 'index.html') html = inject(html, 'latest', homeLatest(published));
+    if (file === 'index.html') {
+      html = inject(html, 'intro', homeIntro());
+      html = inject(html, 'now', homeNow());
+      html = inject(html, 'work-home', homeWork());
+      html = inject(html, 'latest', homeLatest(published));
+      html = inject(html, 'paluan', paluanBlock());
+      html = inject(html, 'more', homeMore());
+    }
+    if (file === 'sobre.html') html = inject(html, 'about', aboutBody());
+    if (file === 'trabalhos.html') {
+      html = inject(html, 'work', workList());
+      html = inject(html, 'paluan', paluanBlock());
+    }
     await writeFile(join(OUT, file), html);
   }
 }
@@ -310,7 +455,8 @@ function notFoundPage(published) {
   // lista usada pelo script da página para sugerir "você quis dizer…?"
   const known = [
     { path: '/', label: 'Início', words: ['inicio', 'home'] },
-    { path: '/projects', label: 'Projetos', words: ['projects', 'projetos', 'portfolio'] },
+    { path: '/sobre', label: 'Sobre', words: ['sobre', 'about', 'quem-sou'] },
+    { path: '/trabalhos', label: 'Trabalhos', words: ['trabalhos', 'projects', 'projetos', 'portfolio'] },
     { path: '/blog', label: 'Blog', words: ['blog', 'artigos', 'posts', 'escritos'] },
     ...published.map((p) => ({ path: `/blog/${p.slug}`, label: p.title, words: [p.slug] })),
   ];
@@ -321,7 +467,7 @@ function notFoundPage(published) {
         <p class="nf-suggest" hidden>Você quis dizer <a href="/"></a>?</p>
         <nav class="home-links" aria-label="Para onde ir">
           <a href="/"><span>Voltar ao início</span><span class="arrow" aria-hidden="true">↗</span></a>
-          <a href="/projects"><span>Projetos</span><span class="arrow" aria-hidden="true">↗</span></a>
+          <a href="/trabalhos"><span>Trabalhos</span><span class="arrow" aria-hidden="true">↗</span></a>
           <a href="/blog"><span>Blog e anotações</span><span class="arrow" aria-hidden="true">↗</span></a>
         </nav>
       </section>

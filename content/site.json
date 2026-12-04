@@ -1,27 +1,48 @@
 {
+  "nome": "Erick Paluan",
   "inicio": {
-    "titulo": "Página de exemplo.",
-    "destaque": "exemplo",
-    "texto": "Testando o construtor de página para o meu site pessoal."
+    "titulo": "Oi, eu sou o Erick. Desenho coisas que deixam o trabalho mais leve.",
+    "destaque": "trabalho mais leve",
+    "texto": "Sou designer há 15 anos. Já criei marcas, sites, um design system que uma equipe usa todo dia há mais de dez anos e até um conceito de tela que a Microsoft notou. Aqui eu escrevo sobre o dia a dia, o que estou aprendendo e o que estou construindo."
   },
   "agora": {
+    "atualizado": "2026-12-04",
     "itens": [
       {
+        "rotulo": "Trabalhando",
+        "texto": "na Paluan, com pequenos negócios que querem crescer sem tanta bagunça."
+      },
+      {
         "rotulo": "Lendo",
-        "texto": "Hábitos Atômicos"
+        "texto": "Hábitos Atômicos."
       },
       {
         "rotulo": "Jogando",
-        "texto": "The Legend of Zelda: Tears of the Kingdom"
+        "texto": "The Legend of Zelda: Tears of the Kingdom. "
       }
-    ],
-    "atualizado": ""
+    ]
   },
   "paluan": {
-    "texto": "Essa é uma chamada de teste",
-    "botao": "Conheça a Paluan"
+    "texto": "Tem um negócio pequeno travado por processo, organização ou presença? É isso que eu resolvo com a Paluan.",
+    "botao": "Conhecer a Paluan"
   },
-  "redes": [],
   "email": "contato@erickpaluan.com.br",
-  "nome": "Erick Paluan"
+  "redes": [
+    {
+      "nome": "Instagram",
+      "url": "https://www.instagram.com/erickpaluan/"
+    },
+    {
+      "nome": "LinkedIn",
+      "url": "https://www.linkedin.com/in/erickpaluan/"
+    },
+    {
+      "nome": "GitHub",
+      "url": "https://github.com/erickpaluan"
+    },
+    {
+      "nome": "X",
+      "url": "https://x.com/erickpaluan"
+    }
+  ]
 }
