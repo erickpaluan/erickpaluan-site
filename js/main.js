@@ -154,12 +154,3 @@
     suggest.hidden = false;
   }
 })();
-
-// Linha sob o topo só aparece depois de rolar a página
-(() => {
-  const root = document.documentElement;
-  let queued = false;
-  const update = () => { queued = false; root.classList.toggle('is-scrolled', scrollY > 8); };
-  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
-  update();
-})();
