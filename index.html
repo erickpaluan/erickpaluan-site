@@ -18,7 +18,6 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="assets/site.webmanifest">
   <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/bricolage-grotesque-600-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="alternate" type="application/rss+xml" title="Blog — Erick Paluan" href="feed.xml">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/main.js" defer></script>
@@ -30,7 +29,7 @@
   <div class="site-shell">
     <!-- site:header -->
   <header class="site-header">
-      <a class="brand" href="/" aria-label="Erick Paluan — início">Erick Paluan</a>
+      <a class="brand" href="/" aria-label="Erick Paluan — início"><span class="brand-name">Erick Paluan</span><span class="brand-role">Designer</span></a>
       <nav class="nav" aria-label="Navegação principal">
         <a href="/sobre">Sobre</a>
         <a href="/trabalhos">Trabalhos</a>
@@ -43,101 +42,76 @@
     <main id="conteudo">
       <!-- O conteúdo entre os marcadores site: é gerado a partir de content/. Edite lá (ou pelo painel /admin). -->
       <!-- site:intro -->
-  <section class="intro-section">
-        <img class="profile" src="assets/profile.webp" alt="Foto de Erick Paluan" width="160" height="160">
-        <div class="intro-text">
-          <h1>Oi, eu sou o Erick. Desenho coisas que deixam o <mark>trabalho mais leve</mark>.</h1>
-          <p class="lead">Sou designer há 15 anos. Já criei marcas, sites, um design system que uma equipe usa todo dia há mais de dez anos e até um conceito de tela que a Microsoft notou. Aqui eu escrevo sobre o dia a dia, o que estou aprendendo e o que estou construindo.</p>
-          <div class="actions">
-            <a class="button" href="/blog">Ler o blog</a>
-            <a class="button button-secondary" href="https://www.frompaluan.com.br" target="_blank" rel="noopener">Conhecer a Paluan <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
+  <section class="intro">
+        <p>Oi, eu sou o Erick. Desenho coisas que deixam o trabalho mais leve. Sou designer há 15 anos. Já criei marcas, sites, um design system que uma equipe usa todo dia há mais de dez anos e até um conceito de tela que a Microsoft notou. Aqui eu escrevo sobre o dia a dia, o que estou aprendendo e o que estou construindo.</p>
       </section>
   <!-- /site:intro -->
-
+      <!-- site:now -->
+  <section class="block" aria-labelledby="agora">
+        <h2 class="block-title" id="agora">Agora</h2>
+        <ul class="rows rows--plain">
+          <li class="row row--label"><span class="row-label">Trabalhando</span><span class="row-text">na Paluan, com pequenos negócios que querem crescer sem tanta bagunça.</span></li>
+          <li class="row row--label"><span class="row-label">Lendo</span><span class="row-text">Hábitos Atômicos.</span></li>
+          <li class="row row--label"><span class="row-label">Jogando</span><span class="row-text">The Legend of Zelda: Tears of the Kingdom, pela terceira vez.</span></li>
+        </ul>
+        <p class="block-note">Atualizado em <time datetime="2026-12-04">4 de dezembro de 2026</time>.</p>
+      </section>
+  <!-- /site:now -->
+      <!-- site:work-home -->
+  <section class="block" aria-labelledby="trabalhos-inicio">
+        <h2 class="block-title" id="trabalhos-inicio">Trabalhos</h2>
+        <ul class="rows">
+          <li class="row"><a href="/trabalhos#cearp"><span class="row-title">CEARP</span><span class="row-meta">Site e infraestrutura</span></a></li>
+          <li class="row"><a href="/trabalhos#madil-carreiras"><span class="row-title">MADIL Carreiras</span><span class="row-meta">Marca e campanhas</span></a></li>
+          <li class="row"><a href="/trabalhos#grafica-de-grande-porte"><span class="row-title">Gráfica de grande porte</span><span class="row-meta">Design system</span></a></li>
+          <li class="row"><a href="/trabalhos#windows-10-mobile"><span class="row-title">Windows 10 Mobile</span><span class="row-meta">Conceito de interface</span></a></li>
+        </ul>
+        <a class="more" href="/trabalhos">Ver todos os trabalhos</a>
+      </section>
+  <!-- /site:work-home -->
       <!-- site:latest -->
-  <section class="home-posts" aria-labelledby="recentes">
-        <div class="section-head">
-          <h2 id="recentes">Do blog</h2>
-          <a class="text-link" href="/blog">Ver tudo</a>
-        </div>
-        <ul class="post-list">
-          <li class="post-item" data-tipo="texto" data-tags="design|projetos|reflexoes">
+  <section class="block" aria-labelledby="recentes">
+        <h2 class="block-title" id="recentes">Blog</h2>
+        <ul class="rows">
+          <li class="row" data-tipo="texto" data-tags="design|projetos|reflexoes">
           <a href="/blog/shhh">
-            <span class="thumb"><img src="assets/blog/shhh-thumb.webp" width="96" height="96" alt="" loading="lazy" decoding="async"></span>
-            <span class="post-item-body">
-              <span class="post-item-head">
-                <span class="post-item-title">shhh... let&#39;s not leak our hard work – o wallpaper mais simples (e mais baixado) que já fiz</span>
-                <time datetime="2026-10-13">13 de outubro de 2026</time>
-              </span>
-              <span class="post-item-desc">Achei uma frase interna das builds do Windows 8, combinei com o wallpaper do Windows 10 e o resultado passou de 30 mil downloads no WallpaperHub.</span>
-            </span>
+            <span class="row-title">shhh... let&#39;s not leak our hard work – o wallpaper mais simples (e mais baixado) que já fiz</span>
+            <time class="row-meta" datetime="2026-10-13">out 2026</time>
           </a>
         </li>
-          <li class="post-item" data-tipo="texto" data-tags="design|projetos|carreira">
+          <li class="row" data-tipo="texto" data-tags="design|projetos|carreira">
           <a href="/blog/windows10-mobile-concept">
-            <span class="thumb"><img src="assets/blog/windows10-mobile-concept-thumb.webp" width="96" height="96" alt="" loading="lazy" decoding="async"></span>
-            <span class="post-item-body">
-              <span class="post-item-head">
-                <span class="post-item-title">Redesenhando a tela de atualização do Windows 10 Mobile</span>
-                <time datetime="2026-10-13">13 de outubro de 2026</time>
-              </span>
-              <span class="post-item-desc">Em 2016 redesenhei a tela de atualização do Windows 10 Mobile para unificá-la com o desktop, e um funcionário da Microsoft respondeu em 14 minutos.</span>
-            </span>
+            <span class="row-title">Redesenhando a tela de atualização do Windows 10 Mobile</span>
+            <time class="row-meta" datetime="2026-10-13">out 2026</time>
           </a>
         </li>
-          <li class="post-item" data-tipo="texto" data-tags="reflexões|aprendizado">
+          <li class="row" data-tipo="texto" data-tags="reflexões|aprendizado">
           <a href="/blog/por-que-resolvi-comecar-a-escrever">
-            <span class="thumb"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg></span>
-            <span class="post-item-body">
-              <span class="post-item-head">
-                <span class="post-item-title">Por que resolvi começar a escrever</span>
-                <time datetime="2026-10-09">9 de outubro de 2026</time>
-              </span>
-              <span class="post-item-desc">Um espaço para organizar ideias e registrar aprendizados.</span>
-            </span>
+            <span class="row-title">Por que resolvi começar a escrever</span>
+            <time class="row-meta" datetime="2026-10-09">out 2026</time>
           </a>
         </li>
         </ul>
       </section>
   <!-- /site:latest -->
-
-      <!-- site:now -->
-  <section class="now" aria-labelledby="agora">
-        <div class="section-head">
-          <h2 id="agora">Agora</h2>
-          <span class="section-note">atualizado em <time datetime="2026-12-04">4 de dezembro de 2026</time></span>
-        </div>
-        <ul class="now-list">
-          <li><strong>Trabalhando</strong> na Paluan, com pequenos negócios que querem crescer sem tanta bagunça.</li>
-          <li><strong>Lendo</strong> Hábitos Atômicos.</li>
-          <li><strong>Jogando</strong> The Legend of Zelda: Tears of the Kingdom, pela terceira vez.</li>
-        </ul>
-      </section>
-  <!-- /site:now -->
-
       <!-- site:paluan -->
-  <aside class="bridge">
-        <p class="bridge-label">Paluan</p>
-        <p class="bridge-text">Tem um negócio pequeno travado por processo, organização ou presença? É isso que eu resolvo com a Paluan.</p>
-        <a class="button" href="https://www.frompaluan.com.br" target="_blank" rel="noopener">Conhecer a Paluan <span aria-hidden="true">↗</span></a>
-      </aside>
+  <section class="block" aria-labelledby="paluan">
+        <h2 class="block-title" id="paluan">Paluan</h2>
+        <p>Tem um negócio pequeno travado por processo, organização ou presença? É isso que eu resolvo com a Paluan. <a href="https://www.frompaluan.com.br" target="_blank" rel="noopener">Conhecer a Paluan ↗</a></p>
+      </section>
   <!-- /site:paluan -->
+      <!-- site:more -->
+  <section class="block" aria-labelledby="mais">
+        <h2 class="block-title" id="mais">Mais</h2>
+        <p class="links-line"><a href="mailto:contato@erickpaluan.com.br">E-mail</a><span aria-hidden="true"> · </span><a href="https://www.instagram.com/erickpaluan/" target="_blank" rel="noopener noreferrer">Instagram</a><span aria-hidden="true"> · </span><a href="https://www.linkedin.com/in/erickpaluan/" target="_blank" rel="noopener noreferrer">LinkedIn</a><span aria-hidden="true"> · </span><a href="https://github.com/erickpaluan" target="_blank" rel="noopener noreferrer">GitHub</a><span aria-hidden="true"> · </span><a href="https://x.com/erickpaluan" target="_blank" rel="noopener noreferrer">X</a></p>
+      </section>
+  <!-- /site:more -->
     </main>
 
     <!-- site:footer -->
   <footer class="site-footer">
-      <p class="footer-paluan">Trabalho com pequenos negócios pela <a href="https://www.frompaluan.com.br" target="_blank" rel="noopener">Paluan</a>.</p>
-      <div class="social-links" aria-label="Redes sociais">
-        <a href="https://www.instagram.com/erickpaluan/" target="_blank" rel="noopener noreferrer">Instagram</a>
-        <a href="https://www.linkedin.com/in/erickpaluan/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a href="https://github.com/erickpaluan" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://x.com/erickpaluan" target="_blank" rel="noopener noreferrer">X</a>
-        <a href="mailto:contato@erickpaluan.com.br">E-mail</a>
-        <a href="feed.xml">RSS</a>
-      </div>
       <span>© <span data-year>2026</span> Erick Paluan</span>
+      <a href="feed.xml">RSS</a>
     </footer>
   <!-- /site:footer -->
   </div>

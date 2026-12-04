@@ -18,7 +18,6 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="manifest" href="assets/site.webmanifest">
   <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/bricolage-grotesque-600-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="alternate" type="application/rss+xml" title="Blog — Erick Paluan" href="feed.xml">
   <link rel="stylesheet" href="css/style.css">
   <script src="js/main.js" defer></script>
@@ -30,7 +29,7 @@
   <div class="site-shell">
     <!-- site:header -->
   <header class="site-header">
-      <a class="brand" href="/" aria-label="Erick Paluan — início">Erick Paluan</a>
+      <a class="brand" href="/" aria-label="Erick Paluan — início"><span class="brand-name">Erick Paluan</span><span class="brand-role">Designer</span></a>
       <nav class="nav" aria-label="Navegação principal">
         <a href="/sobre" aria-current="page">Sobre</a>
         <a href="/trabalhos">Trabalhos</a>
@@ -42,7 +41,9 @@
 
     <main id="conteudo">
       <!-- O conteúdo entre os marcadores site: é gerado a partir de content/. Edite lá (ou pelo painel /admin). -->
-      <h1>Sobre <mark>mim</mark></h1>
+      <header class="page-head">
+        <h1>Sobre <mark>mim</mark></h1>
+      </header>
       <!-- site:about -->
   <div class="prose">
 <p>Comecei no design gráfico e fui puxado aos poucos para tudo o que fica em volta dele: sites, sistemas, organização de equipe. Quinze anos depois, o que mais gosto de fazer continua igual: pegar algo que dá trabalho demais e deixar simples.</p>
@@ -50,31 +51,27 @@
 <p>Hoje coloco essa experiência na <a href="https://www.frompaluan.com.br">Paluan</a>, ajudando pequenos negócios a tirar o atrito que impede o crescimento.</p>
 
         </div>
-        <section class="trail-section" aria-labelledby="trilha">
-          <h2 id="trilha">Por onde passei</h2>
-          <ol class="trail">
-            <li><span class="trail-when">Hoje</span><span class="trail-what"><strong>Paluan</strong> · fundador. Processos, marca e presença para pequenos negócios.</span></li>
-            <li><span class="trail-when">10+ anos</span><span class="trail-what"><strong>Gráfica de grande porte</strong> · design system usado todo dia pela equipe de criação.</span></li>
-            <li><span class="trail-when"></span><span class="trail-what"><strong>CEARP</strong> · site institucional e departamento de TI criados do zero.</span></li>
-            <li><span class="trail-when"></span><span class="trail-what"><strong>MADIL Carreiras</strong> · liderança de design, marca e campanhas.</span></li>
-            <li><span class="trail-when">2016</span><span class="trail-what"><strong>Microsoft</strong> · conceito de UX para o Windows 10 Mobile reconhecido.</span></li>
-          </ol>
-        </section>
+        <section class="block" aria-labelledby="trilha">
+        <h2 class="block-title" id="trilha">Por onde passei</h2>
+        <ul class="rows rows--plain">
+            <li class="row row--detail"><span class="row-head"><span class="row-title">Paluan</span><span class="row-meta">Hoje</span></span><span class="row-desc">fundador. Processos, marca e presença para pequenos negócios.</span></li>
+            <li class="row row--detail"><span class="row-head"><span class="row-title">Gráfica de grande porte</span><span class="row-meta">10+ anos</span></span><span class="row-desc">design system usado todo dia pela equipe de criação.</span></li>
+            <li class="row row--detail"><span class="row-head"><span class="row-title">CEARP</span><span class="row-meta"></span></span><span class="row-desc">site institucional e departamento de TI criados do zero.</span></li>
+            <li class="row row--detail"><span class="row-head"><span class="row-title">MADIL Carreiras</span><span class="row-meta"></span></span><span class="row-desc">liderança de design, marca e campanhas.</span></li>
+            <li class="row row--detail"><span class="row-head"><span class="row-title">Microsoft</span><span class="row-meta">2016</span></span><span class="row-desc">conceito de UX para o Windows 10 Mobile reconhecido.</span></li>
+          </ul>
+      </section>
+        <section class="block" aria-labelledby="contato">
+        <h2 class="block-title" id="contato">Contato</h2>
+        <p class="links-line"><a href="mailto:contato@erickpaluan.com.br">E-mail</a><span aria-hidden="true"> · </span><a href="https://www.instagram.com/erickpaluan/" target="_blank" rel="noopener noreferrer">Instagram</a><span aria-hidden="true"> · </span><a href="https://www.linkedin.com/in/erickpaluan/" target="_blank" rel="noopener noreferrer">LinkedIn</a><span aria-hidden="true"> · </span><a href="https://github.com/erickpaluan" target="_blank" rel="noopener noreferrer">GitHub</a><span aria-hidden="true"> · </span><a href="https://x.com/erickpaluan" target="_blank" rel="noopener noreferrer">X</a></p>
+      </section>
   <!-- /site:about -->
     </main>
 
     <!-- site:footer -->
   <footer class="site-footer">
-      <p class="footer-paluan">Trabalho com pequenos negócios pela <a href="https://www.frompaluan.com.br" target="_blank" rel="noopener">Paluan</a>.</p>
-      <div class="social-links" aria-label="Redes sociais">
-        <a href="https://www.instagram.com/erickpaluan/" target="_blank" rel="noopener noreferrer">Instagram</a>
-        <a href="https://www.linkedin.com/in/erickpaluan/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a href="https://github.com/erickpaluan" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://x.com/erickpaluan" target="_blank" rel="noopener noreferrer">X</a>
-        <a href="mailto:contato@erickpaluan.com.br">E-mail</a>
-        <a href="feed.xml">RSS</a>
-      </div>
       <span>© <span data-year>2026</span> Erick Paluan</span>
+      <a href="feed.xml">RSS</a>
     </footer>
   <!-- /site:footer -->
   </div>
