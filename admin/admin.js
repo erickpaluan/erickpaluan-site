@@ -673,18 +673,22 @@
     let snapshot = '';
     let reps = {};
     const val = (id) => $(id).value;
+    // prévia do parágrafo de abertura, igual ao site (primeira frase + continuação)
     function titlePreview() {
-      const t = val('#p-titulo'), m = val('#p-destaque');
-      const i = m ? t.indexOf(m) : -1;
-      $('#p-title-preview').innerHTML = i < 0 ? esc(t) : `${esc(t.slice(0, i))}<mark>${esc(m)}</mark>${esc(t.slice(i + m.length))}`;
-      $('.title-preview').classList.toggle('is-miss', !!m && i < 0);
+      $('#p-intro-preview').textContent = [val('#p-titulo').trim(), val('#p-texto').trim()].filter(Boolean).join(' ') || 'Escreva a apresentação acima.';
     }
+    // subnavegação: mostra uma parte do site por vez
+    function showSub(key) {
+      document.querySelectorAll('.subnav button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sub === key)));
+      document.querySelectorAll('[data-panel="paginas"] .card[data-sub]').forEach((c) => { c.hidden = c.dataset.sub !== key; });
+    }
+    $('.subnav').addEventListener('click', (e) => { const b = e.target.closest('button[data-sub]'); if (b) showSub(b.dataset.sub); });
+    showSub('inicio');
     function fill() {
       const s = state.site, w = state.work;
       s.inicio ||= {}; s.agora ||= { itens: [] }; s.agora.itens ||= []; s.paluan ||= {}; s.redes ||= [];
       w.trilha ||= []; w.projetos ||= [];
       $('#p-titulo').value = s.inicio.titulo || '';
-      $('#p-destaque').value = s.inicio.destaque || '';
       $('#p-texto').value = s.inicio.texto || '';
       $('#p-agora-data').value = s.agora.atualizado || '';
       $('#p-paluan-texto').value = s.paluan.texto || '';
@@ -704,7 +708,6 @@
     function collect() {
       const s = state.site;
       s.inicio.titulo = val('#p-titulo').trim();
-      s.inicio.destaque = val('#p-destaque').trim();
       s.inicio.texto = val('#p-texto').trim();
       s.agora.atualizado = val('#p-agora-data');
       s.paluan.texto = val('#p-paluan-texto').trim();
@@ -713,7 +716,7 @@
       state.about = val('#p-sobre');
       return JSON.stringify([s, state.work, state.about]);
     }
-    ['#p-titulo', '#p-destaque'].forEach((id) => $(id).addEventListener('input', titlePreview));
+    ['#p-titulo', '#p-texto'].forEach((id) => $(id).addEventListener('input', titlePreview));
     $('#p-agora-add').addEventListener('click', () => reps.agora.add());
     $('#p-trilha-add').addEventListener('click', () => reps.trilha.add());
     $('#p-projetos-add').addEventListener('click', () => reps.projetos.add());
@@ -722,7 +725,6 @@
       const before = JSON.parse(snapshot);
       collect();
       const s = state.site;
-      if (s.inicio.destaque && !s.inicio.titulo.includes(s.inicio.destaque)) { toast('O trecho com marca-texto precisa estar escrito igual no título.', { error: true }); return; }
       // limpa linhas vazias antes de gravar
       s.agora.itens = s.agora.itens.filter((i) => i.rotulo || i.texto);
       s.redes = s.redes.filter((r) => r.nome && r.url);

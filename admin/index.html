@@ -8,7 +8,6 @@
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/bricolage-grotesque-600-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/admin/admin.css">
   <script src="/admin/vendor/marked.umd.js" defer></script>
   <script src="/admin/admin.js" defer></script>
@@ -195,31 +194,34 @@
         <div class="panel-head">
           <div>
             <h1>Páginas</h1>
-            <p class="muted">Os textos do início, do sobre e dos trabalhos.</p>
+            <p class="muted">Os textos de cada parte do site. Escolha a parte abaixo; um só "Salvar" grava tudo.</p>
           </div>
           <button class="btn btn-primary" type="button" id="pages-save">Salvar páginas</button>
         </div>
 
+        <nav class="subnav" aria-label="Partes do site">
+          <button type="button" data-sub="inicio" aria-pressed="true">Início</button>
+          <button type="button" data-sub="agora" aria-pressed="false">Agora</button>
+          <button type="button" data-sub="trabalhos" aria-pressed="false">Trabalhos</button>
+          <button type="button" data-sub="sobre" aria-pressed="false">Sobre</button>
+          <button type="button" data-sub="contato" aria-pressed="false">Contato</button>
+        </nav>
+
         <div class="section-grid">
-          <section class="card stack">
-            <h2>Início</h2>
+          <section class="card stack" data-sub="inicio">
+            <div class="card-head"><h2>Apresentação</h2><span class="muted small">O primeiro parágrafo do início</span></div>
             <label class="field">
-              <span class="field-label">Título</span>
-              <input id="p-titulo" type="text">
+              <span class="field-label">Primeira frase</span>
+              <input id="p-titulo" type="text" placeholder="Oi, eu sou o Erick. Desenho coisas que deixam o trabalho mais leve.">
             </label>
             <label class="field">
-              <span class="field-label">Trecho com marca-texto</span>
-              <input id="p-destaque" type="text">
-              <span class="field-hint">Precisa estar escrito igual no título. Só um por página.</span>
+              <span class="field-label">Continuação</span>
+              <textarea id="p-texto" rows="4"></textarea>
             </label>
-            <div class="title-preview" aria-hidden="true"><span id="p-title-preview"></span></div>
-            <label class="field">
-              <span class="field-label">Apresentação</span>
-              <textarea id="p-texto" rows="5"></textarea>
-            </label>
+            <div class="intro-preview" aria-live="polite"><span class="field-label">Como fica no site</span><p id="p-intro-preview"></p></div>
           </section>
 
-          <section class="card stack">
+          <section class="card stack" data-sub="agora">
             <div class="card-head">
               <h2>Agora</h2>
               <label class="field field-inline">
@@ -231,19 +233,19 @@
             <button type="button" class="btn btn-small" id="p-agora-add">Adicionar linha</button>
           </section>
 
-          <section class="card stack">
-            <h2>Chamada da Paluan</h2>
+          <section class="card stack" data-sub="inicio">
+            <div class="card-head"><h2>Paluan</h2><span class="muted small">No início e no fim de Trabalhos</span></div>
             <label class="field">
               <span class="field-label">Texto</span>
               <textarea id="p-paluan-texto" rows="3"></textarea>
             </label>
             <label class="field">
-              <span class="field-label">Botão</span>
+              <span class="field-label">Texto do link</span>
               <input id="p-paluan-botao" type="text">
             </label>
           </section>
 
-          <section class="card stack">
+          <section class="card stack span-2" data-sub="sobre">
             <h2>Sobre</h2>
             <label class="field">
               <span class="field-label">Sua história</span>
@@ -255,13 +257,13 @@
             <button type="button" class="btn btn-small" id="p-trilha-add">Adicionar lugar</button>
           </section>
 
-          <section class="card stack span-2">
-            <h2>Trabalhos</h2>
+          <section class="card stack span-2" data-sub="trabalhos">
+            <div class="card-head"><h2>Trabalhos</h2><span class="muted small">Os 4 primeiros aparecem no início</span></div>
             <div class="repeat repeat-cards" id="p-projetos"></div>
             <button type="button" class="btn btn-small" id="p-projetos-add">Adicionar trabalho</button>
           </section>
 
-          <section class="card stack">
+          <section class="card stack" data-sub="contato">
             <h2>Contato e redes</h2>
             <label class="field">
               <span class="field-label">E-mail</span>
