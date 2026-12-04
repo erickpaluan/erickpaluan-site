@@ -16,6 +16,7 @@
   --muted: #5f6668;
   --border: #e4e7e8;
   --accent: #26384d; /* azul escuro e mudo, só nos destaques */
+  --on-accent: #fff;
   --paluan-mark: rgba(245, 196, 81, .55); /* amarelo marca-texto: só nos links da Paluan */
   --brand: #1d1d1f;
   --link: #1d1d1f;
@@ -36,6 +37,7 @@
   --muted: #9a9a9f;
   --border: #2c2c2e;
   --accent: #9fb4cc;
+  --on-accent: #111111;
   --paluan-mark: rgba(245, 196, 81, .32);
   --brand: #f2f2f2;
   --link: #f2f2f2;
@@ -61,15 +63,19 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline
 p { margin: 0 0 16px; }
 [hidden] { display: none !important; }
 
-/* links dentro do texto: sublinhado fino cinza, que escurece no hover */
-.intro p a, .block p a, .page-head p a, .prose a, .article-body a, .post-cta a, .work-result a {
+/* links dentro do texto: traço embaixo em repouso; no hover o traço some e o link ganha fundo azul com texto claro */
+.intro p a, .block p a, .page-head p a, .prose a, .article-body a, .post-cta a, .work-result a, .links-line a {
+  border-radius: 3px;
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  text-decoration-color: var(--accent);
   text-decoration-thickness: 1px;
   text-underline-offset: .25em;
-  transition: text-decoration-color .2s ease;
+  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
 }
-.intro p a:hover, .block p a:hover, .page-head p a:hover, .prose a:hover, .article-body a:hover, .post-cta a:hover, .work-result a:hover { opacity: 1; text-decoration-color: currentColor; }
+.intro p a:hover, .block p a:hover, .page-head p a:hover, .prose a:hover, .article-body a:hover, .post-cta a:hover, .work-result a:hover, .links-line a:hover,
+.site-shell a[href^="https://www.frompaluan.com.br"]:hover, .site-shell a[href^="https://frompaluan.com.br"]:hover {
+  opacity: 1; color: var(--on-accent); text-decoration: none; background: var(--accent); box-shadow: 0 0 0 2px var(--accent);
+}
 
 .site-shell { width: min(var(--column), 100%); margin: 0 auto; padding: clamp(32px, 6vw, 64px) 24px 48px; }
 .skip-link { position: absolute; left: -9999px; top: 8px; z-index: 5; padding: 8px 12px; background: var(--background); }
@@ -190,8 +196,7 @@ mark { background: none; color: inherit; }
 .to-top svg { display: block; }
 
 /* links para a Paluan (e só eles): marca-texto amarelo, como na marca dela */
-a[href^="https://www.frompaluan.com.br"], a[href^="https://frompaluan.com.br"] { color: var(--text); text-decoration: none; background: linear-gradient(transparent 58%, var(--paluan-mark) 58%, var(--paluan-mark) 92%, transparent 92%); transition: background-color .2s ease; }
-a[href^="https://www.frompaluan.com.br"]:hover, a[href^="https://frompaluan.com.br"]:hover { opacity: 1; background-color: var(--paluan-mark); }
+.site-shell a[href^="https://www.frompaluan.com.br"], .site-shell a[href^="https://frompaluan.com.br"] { color: var(--text); text-decoration: none; background: linear-gradient(transparent 58%, var(--paluan-mark) 58%, var(--paluan-mark) 92%, transparent 92%); transition: background-color .2s ease; }
 
 /* 404 */
 .home-links { display: grid; gap: 10px; margin-top: 32px; }
