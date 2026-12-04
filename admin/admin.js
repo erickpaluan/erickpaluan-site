@@ -643,7 +643,7 @@
     const render = () => {
       container.innerHTML = items.map((item, i) => `<div class="repeat-item" data-i="${i}">
         <div class="repeat-fields ${cols}">${fields.map((fd) => `<label class="field"><span class="${fd.hideLabel ? 'visually-hidden' : 'field-label'}">${esc(fd.label)}</span>${fd.rows
-          ? `<textarea rows="${fd.rows}" data-key="${fd.key}">${esc(item[fd.key])}</textarea>`
+          ? `<textarea rows="${fd.rows}" data-key="${fd.key}" placeholder="${esc(fd.placeholder || '')}">${esc(item[fd.key])}</textarea>`
           : `<input type="${fd.type || 'text'}" data-key="${fd.key}" value="${esc(item[fd.key])}" placeholder="${esc(fd.placeholder || '')}">`}</label>`).join('')}</div>
         <div class="repeat-tools">
           <button type="button" class="icon-btn" data-act="up" aria-label="Subir" ${i === 0 ? 'disabled' : ''}>${ICONS.up}</button>
@@ -694,8 +694,8 @@
       reps.agora = repeater($('#p-agora'), s.agora.itens, [{ key: 'rotulo', label: 'Rótulo', placeholder: 'Lendo' }, { key: 'texto', label: 'Texto', placeholder: 'o que você está lendo agora' }], { cols: 'cols-2' });
       reps.trilha = repeater($('#p-trilha'), w.trilha, [{ key: 'quando', label: 'Quando', placeholder: 'ano' }, { key: 'onde', label: 'Onde', placeholder: 'Empresa' }, { key: 'o_que', label: 'O que fez' }], { cols: 'cols-3' });
       reps.projetos = repeater($('#p-projetos'), w.projetos, [
-        { key: 'tipo', label: 'Tipo', placeholder: 'Marca e campanhas' }, { key: 'titulo', label: 'Nome' },
-        { key: 'texto', label: 'O que foi feito', rows: 3 }, { key: 'resultado', label: 'Resultado' },
+        { key: 'tipo', label: 'Tipo', placeholder: 'Marca e campanhas' }, { key: 'titulo', label: 'Cliente ou projeto (o título do cartão)', placeholder: 'CEARP' },
+        { key: 'texto', label: 'O que foi feito', rows: 3, placeholder: 'Site institucional e o departamento de TI montados do zero.' }, { key: 'resultado', label: 'Resultado', placeholder: 'O que mudou para o cliente.' },
         { key: 'link', label: 'Link (opcional)', placeholder: '/blog/meu-post ou https://…' }]);
       reps.redes = repeater($('#p-redes'), s.redes, [{ key: 'nome', label: 'Nome', placeholder: 'Instagram' }, { key: 'url', label: 'Endereço', type: 'url', placeholder: 'https://' }], { cols: 'cols-2' });
       titlePreview();
