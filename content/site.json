@@ -1,18 +1,27 @@
 {
   "inicio": {
-    "titulo": "",
-    "destaque": "",
-    "texto": ""
+    "titulo": "Página de exemplo.",
+    "destaque": "exemplo",
+    "texto": "Testando o construtor de página para o meu site pessoal."
   },
   "agora": {
-    "itens": [],
+    "itens": [
+      {
+        "rotulo": "Lendo",
+        "texto": "Hábitos Atômicos"
+      },
+      {
+        "rotulo": "Jogando",
+        "texto": "The Legend of Zelda: Tears of the Kingdom"
+      }
+    ],
     "atualizado": ""
   },
   "paluan": {
-    "texto": "",
-    "botao": ""
+    "texto": "Essa é uma chamada de teste",
+    "botao": "Conheça a Paluan"
   },
   "redes": [],
-  "email": "",
+  "email": "contato@erickpaluan.com.br",
   "nome": "Erick Paluan"
 }
