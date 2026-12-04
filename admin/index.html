@@ -59,10 +59,6 @@
           <span class="switch-ui" aria-hidden="true"></span>
           <span>Prévia</span>
         </label>
-        <label class="branch" title="Versão do site que você está editando">
-          <span class="visually-hidden">Versão</span>
-          <select id="branch"></select>
-        </label>
         <a class="btn btn-ghost" id="view-site" href="/" target="_blank" rel="noopener">Ver site <span aria-hidden="true">↗</span></a>
         <button class="btn btn-ghost" id="logout" type="button">Sair</button>
       </div>
@@ -201,18 +197,21 @@
         <div class="panel-head">
           <div>
             <h1>Páginas</h1>
-            <p class="muted">Os textos de cada parte do site. Escolha a parte abaixo; um só "Salvar" grava tudo.</p>
+            <p class="muted">Escolha a parte do site para editar. Um só "Salvar" grava todas.</p>
           </div>
           <button class="btn btn-primary" type="button" id="pages-save">Salvar páginas</button>
         </div>
 
-        <nav class="subnav" aria-label="Partes do site">
-          <button type="button" data-sub="inicio" aria-pressed="true">Início</button>
-          <button type="button" data-sub="agora" aria-pressed="false">Agora</button>
-          <button type="button" data-sub="trabalhos" aria-pressed="false">Trabalhos</button>
-          <button type="button" data-sub="sobre" aria-pressed="false">Sobre</button>
-          <button type="button" data-sub="contato" aria-pressed="false">Contato</button>
-        </nav>
+        <label class="field sub-select">
+          <span class="field-label">Parte do site</span>
+          <select id="p-sub">
+            <option value="inicio">Início</option>
+            <option value="agora">Agora</option>
+            <option value="trabalhos">Trabalhos</option>
+            <option value="sobre">Sobre</option>
+            <option value="contato">Contato</option>
+          </select>
+        </label>
 
         <div class="section-grid">
           <section class="card stack" data-sub="inicio">
@@ -350,8 +349,6 @@
           </div>
           <button class="btn" type="button" id="pub-refresh">Atualizar</button>
         </div>
-        <!-- no celular, a escolha da versão do site fica aqui (no computador, no topo) -->
-        <div class="pub-branch" id="pub-branch-slot"><span class="field-label">Versão do site que você está editando</span></div>
         <div class="card">
           <ol class="timeline" id="timeline"></ol>
         </div>

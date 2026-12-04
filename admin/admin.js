@@ -14,7 +14,6 @@
   const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
   const COMMIT_TAG = '[painel]';
   const TOKEN_KEY = 'painel.token';
-  const BRANCH_KEY = 'painel.branch';
 
   // ---------- utilidades ----------
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -320,14 +319,6 @@
   // no celular a prévia abre por cima, num botão
   $('#live-open').addEventListener('click', () => { $('#live').classList.add('is-open'); refreshLive(); });
   $('#live-close').addEventListener('click', () => $('#live').classList.remove('is-open'));
-
-  // celular: a versão do site sai do topo e vai para Publicação
-  const branchEl = $('.branch');
-  const branchHome = branchEl.parentElement;
-  const narrow = window.matchMedia('(max-width: 560px)');
-  const placeBranch = () => { (narrow.matches ? $('#pub-branch-slot') : branchHome).append(branchEl); if (!narrow.matches) branchHome.prepend($('.live-switch'), branchEl); };
-  narrow.addEventListener('change', placeBranch);
-  placeBranch();
 
   // abas: um degradê na borda avisa que dá para rolar para o lado
   const tabsEl = $('.tabs');
@@ -765,10 +756,10 @@
     }
     // subnavegação: mostra uma parte do site por vez
     function showSub(key) {
-      document.querySelectorAll('.subnav button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sub === key)));
+      $('#p-sub').value = key;
       document.querySelectorAll('[data-panel="paginas"] .card[data-sub]').forEach((c) => { c.hidden = c.dataset.sub !== key; });
     }
-    $('.subnav').addEventListener('click', (e) => { const b = e.target.closest('button[data-sub]'); if (b) showSub(b.dataset.sub); });
+    $('#p-sub').addEventListener('change', (e) => showSub(e.target.value));
     showSub('inicio');
     // linha fina embaixo do topo só depois de rolar, como no site
     const topbar = $('.topbar');
@@ -838,7 +829,7 @@
       if (sub === 'trabalhos') live.trabalhos(data);
       if (sub === 'sobre' || sub === 'contato') live.sobre(data, { scrollTo: sub === 'contato' ? 'contato' : null });
     }
-    $('.subnav').addEventListener('click', (e) => { const b = e.target.closest('button[data-sub]'); if (b) { sub = b.dataset.sub; showLive(); } });
+    $('#p-sub').addEventListener('change', (e) => { sub = e.target.value; showLive(); });
     return { fill, showLive, isDirty: () => !!snapshot && collect() !== snapshot };
   })();
 
@@ -1034,25 +1025,15 @@
     if (currentTab === 'publicacao') renderTimeline();
   }
 
+  // a versão editada vem do endereço do painel: erickpaluan.com.br/admin edita o site no ar (main);
+  // dev.erickpaluan.com.br/admin (e as prévias da Vercel) editam a versão em construção (dev)
   async function chooseBranch() {
     const branches = (await gh('/branches?per_page=100')).map((b) => b.name);
-    const saved = store.get(BRANCH_KEY);
-    state.branch = branches.includes(saved) ? saved : PREFERRED_BRANCHES.find((b) => branches.includes(b)) || branches[0];
-    const select = $('#branch');
-    select.innerHTML = branches.map((b) => `<option value="${esc(b)}"${b === state.branch ? ' selected' : ''}>${esc(b === 'main' ? 'main (site no ar)' : b === 'dev' ? 'dev (em construção)' : b)}</option>`).join('');
-    updateSiteLink();
+    const live = /^(www\.)?erickpaluan\.com\.br$/.test(location.hostname);
+    const wanted = live ? 'main' : 'dev';
+    state.branch = branches.includes(wanted) ? wanted : PREFERRED_BRANCHES.find((b) => branches.includes(b)) || branches[0];
+    $('#view-site').href = SITE_URLS[state.branch] || SITE_URLS.main;
   }
-  function updateSiteLink() { $('#view-site').href = SITE_URLS[state.branch] || SITE_URLS.main; }
-  $('#branch').addEventListener('change', async (e) => {
-    const next = e.target.value;
-    if ((editor.isDirty() || pages.isDirty() || brand.isDirty()) && !(await confirmDialog('Trocar de versão?', 'Há mudanças não salvas nesta versão. Elas vão se perder.', 'Trocar'))) { e.target.value = state.branch; return; }
-    state.branch = next;
-    store.set(BRANCH_KEY, next);
-    updateSiteLink();
-    state.blobCache.clear();
-    await goTab(currentTab === 'editor' ? 'posts' : currentTab, { force: true });
-    loadAll().catch((err) => toast(err.message, { error: true }));
-  });
 
   async function start() {
     $('#login').hidden = true;
