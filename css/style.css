@@ -15,6 +15,8 @@
   --text: #1d1d1f;
   --muted: #5f6668;
   --border: #e4e7e8;
+  --accent: #26384d; /* azul escuro e mudo, só nos destaques */
+  --paluan-mark: rgba(245, 196, 81, .55); /* amarelo marca-texto: só nos links da Paluan */
   --brand: #1d1d1f;
   --link: #1d1d1f;
   --highlight: transparent;
@@ -33,6 +35,8 @@
   --text: #f2f2f2;
   --muted: #9a9a9f;
   --border: #2c2c2e;
+  --accent: #9fb4cc;
+  --paluan-mark: rgba(245, 196, 81, .32);
   --brand: #f2f2f2;
   --link: #f2f2f2;
   --highlight: transparent;
@@ -60,7 +64,7 @@ p { margin: 0 0 16px; }
 /* links dentro do texto: sublinhado fino cinza, que escurece no hover */
 .intro p a, .block p a, .page-head p a, .prose a, .article-body a, .post-cta a, .work-result a {
   text-decoration: underline;
-  text-decoration-color: var(--border);
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: .25em;
   transition: text-decoration-color .2s ease;
@@ -79,7 +83,7 @@ p { margin: 0 0 16px; }
 .nav { display: flex; align-items: center; gap: 18px; color: var(--muted); }
 .nav a { position: relative; text-decoration: none; }
 .nav a:hover { color: var(--text); opacity: 1; }
-.nav a[aria-current="page"] { color: var(--text); }
+.nav a[aria-current="page"] { color: var(--accent); }
 .theme-toggle { display: inline-grid; place-items: center; width: 28px; height: 28px; margin-left: 2px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
 .theme-toggle svg { display: block; }
 .theme-toggle:hover { color: var(--text); background: var(--surface); }
@@ -91,10 +95,10 @@ mark { background: none; color: inherit; }
 
 /* seções */
 .block { margin-top: var(--gap); }
-.block-title { margin-bottom: 16px; color: var(--text); font-weight: 500; }
+.block-title { margin-bottom: 16px; color: var(--accent); font-weight: 500; }
 .block p { color: var(--muted); }
 .block-note { margin: 12px 0 0; font-size: .88rem; }
-.more { display: inline-block; margin-top: 14px; color: var(--muted); text-decoration: none; }
+.more { display: inline-block; margin-top: 14px; color: var(--accent); text-decoration: none; }
 .more::after { content: " →"; }
 .more:hover { color: var(--text); opacity: 1; }
 .links-line { margin: 0; color: var(--muted); }
@@ -184,6 +188,10 @@ mark { background: none; color: inherit; }
 .to-top.is-visible { opacity: 1; pointer-events: auto; transform: none; }
 .to-top:hover { border-color: var(--muted); color: var(--text); }
 .to-top svg { display: block; }
+
+/* links para a Paluan (e só eles): marca-texto amarelo, como na marca dela */
+a[href^="https://www.frompaluan.com.br"], a[href^="https://frompaluan.com.br"] { color: var(--text); text-decoration: none; background: linear-gradient(transparent 58%, var(--paluan-mark) 58%, var(--paluan-mark) 92%, transparent 92%); transition: background-color .2s ease; }
+a[href^="https://www.frompaluan.com.br"]:hover, a[href^="https://frompaluan.com.br"]:hover { opacity: 1; background-color: var(--paluan-mark); }
 
 /* 404 */
 .home-links { display: grid; gap: 10px; margin-top: 32px; }
