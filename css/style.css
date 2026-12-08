@@ -15,7 +15,7 @@
   --text: #1d1d1f;
   --muted: #5f6668;
   --border: #e4e7e8;
-  --accent: #26384d; /* azul escuro e mudo, só nos destaques */
+  --accent: #1d4577; /* azul escuro, só nos destaques */
   --nav-idle: #6e7577; /* menu: itens inativos mais claros, o da página atual em azul */
   --on-accent: #fff;
   --paluan-mark: rgba(245, 196, 81, .55); /* amarelo marca-texto: só nos links da Paluan */
@@ -37,7 +37,7 @@
   --text: #f2f2f2;
   --muted: #9a9a9f;
   --border: #2c2c2e;
-  --accent: #9fb4cc;
+  --accent: #a3c2e8;
   --nav-idle: #808085;
   --on-accent: #111111;
   --paluan-mark: rgba(245, 196, 81, .32);

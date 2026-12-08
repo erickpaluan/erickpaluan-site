@@ -21,11 +21,11 @@
   --column: 1240px;
   --gap: clamp(48px, 7vw, 72px);
   --gutter: max(20px, calc((100% - var(--column)) / 2));
-  --brand: #26384d;
+  --brand: #1d4577;
   --brand-hover: #31475f;
   --brand-soft: #edf0f4;
-  --link: #26384d;
-  --nav-idle: #8d9395; /* menu: abas inativas mais claras, a ativa em azul */
+  --link: #1d4577;
+  --nav-idle: #6e7577; /* menu: abas inativas mais claras, a ativa em azul */
   --sun: #f5c451;
   --highlight: rgba(245, 196, 81, .55);
   --ok: #1f7a4d;
