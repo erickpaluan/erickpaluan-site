@@ -111,15 +111,13 @@ p { margin: 0 0 16px; }
 /* celular: nome e botão de tema na primeira linha, menu inteiro na segunda, com espaço para o dedo */
 /* fixo no topo ao rolar, com fundo da página e uma linha fina embaixo depois que a página rola */
 .site-header { position: sticky; top: 0; z-index: 12; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: 2px; margin: -12px 0 48px; padding: max(12px, env(safe-area-inset-top, 0px)) 0 4px; background: var(--background); box-shadow: 0 1px 0 transparent; transition: box-shadow .2s ease; }
-.site-header.is-stuck { box-shadow: 0 1px 0 var(--border); }
-/* ao rolar: efeito de borda do iOS 26. Sem linha; o conteúdo some aos poucos sob o cabeçalho,
-   com um desfoque que vai diminuindo e a cor do fundo que se dissolve até ficar transparente */
+/* ao rolar: efeito de borda do iOS 27 (borda "dura"). Uma barra de vidro fosco quase opaca,
+   com limite reto e uma linha fina embaixo; some quando a página volta ao topo */
 .site-header { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); padding-left: calc(50vw - 50%); padding-right: calc(50vw - 50%); }
 .site-header.is-stuck { background: transparent; box-shadow: none; }
-.site-header::before, .site-header::after { content: ""; position: absolute; z-index: -1; top: 0; right: 0; bottom: -12px; left: 0; opacity: 0; transition: opacity var(--ios-dur) var(--ios-ease); pointer-events: none; }
-.site-header::before { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 12px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 12px), transparent); }
-.site-header::after { background: linear-gradient(to bottom, color-mix(in srgb, var(--background) 92%, transparent) calc(100% - 20px), transparent); }
-.site-header.is-stuck::before, .site-header.is-stuck::after { opacity: 1; }
+.site-header::before { content: ""; position: absolute; z-index: -1; top: 0; right: 0; bottom: -8px; left: 0; border-bottom: 1px solid color-mix(in srgb, var(--text) 10%, transparent); background: color-mix(in srgb, var(--background) 82%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); opacity: 0; transition: opacity var(--ios-dur) var(--ios-ease); pointer-events: none; }
+:root[data-theme="dark"] .site-header::before { border-bottom-color: rgba(255, 255, 255, .1); }
+.site-header.is-stuck::before { opacity: 1; }
 /* celular e telas menores: só o nome; o cargo aparece a partir do tablet */
 .site-header .brand-role { display: none; }
 .site-header .brand { grid-column: 1; grid-row: 1; }
