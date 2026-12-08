@@ -771,6 +771,7 @@
       $('#p-titulo').value = s.inicio.titulo || '';
       $('#p-texto').value = s.inicio.texto || '';
       $('#p-assinatura').value = s.inicio.assinatura || '';
+      $('#p-letra').value = s.inicio.letra === 'lc' ? 'lc' : 'sc';
       $('#p-agora-data').value = s.agora.atualizado || '';
       $('#p-paluan-texto').value = s.paluan.texto || '';
       $('#p-paluan-botao').value = s.paluan.botao || '';
@@ -792,6 +793,7 @@
       s.inicio.titulo = val('#p-titulo').trim();
       s.inicio.texto = val('#p-texto').trim();
       s.inicio.assinatura = val('#p-assinatura').trim();
+      s.inicio.letra = val('#p-letra');
       s.agora.atualizado = val('#p-agora-data');
       s.paluan.texto = val('#p-paluan-texto').trim();
       s.paluan.botao = val('#p-paluan-botao').trim();
@@ -800,6 +802,7 @@
       return JSON.stringify([s, state.work, state.about]);
     }
     ['#p-titulo', '#p-texto', '#p-assinatura'].forEach((id) => $(id).addEventListener('input', titlePreview));
+    $('#p-letra').addEventListener('change', titlePreview);
     $('#p-agora-add').addEventListener('click', () => reps.agora.add());
     $('#p-trilha-add').addEventListener('click', () => reps.trilha.add());
     $('#p-projetos-add').addEventListener('click', () => reps.projetos.add());
