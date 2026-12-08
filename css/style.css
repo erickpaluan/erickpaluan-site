@@ -114,6 +114,7 @@ p { margin: 0 0 16px; }
 h1 { margin: 0 0 16px; color: var(--text); font: 600 clamp(1.45rem, 1.2rem + 1vw, 1.75rem)/1.25 var(--font); letter-spacing: -.02em; text-wrap: balance; }
 h2 { margin: 0; font: inherit; }
 mark { background: none; color: inherit; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* seções */
 .block { margin-top: var(--gap); }

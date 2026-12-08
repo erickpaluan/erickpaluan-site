@@ -97,7 +97,7 @@ ${trail.map((t) => `<li class="row row--detail"><span class="row-head"><span cla
 ${(work.projetos || []).filter((w) => w.titulo).map((w) => {
     const link = w.link ? ` <a href="${esc(w.link)}">Ler a história${/^https?:/.test(w.link) ? ' ↗' : ''}</a>` : '';
     return `<li class="row row--detail work" id="${slugify(w.titulo)}">
-            <span class="row-head"><h2 class="row-title">${esc(w.titulo)}</h2><span class="row-meta">${esc(w.tipo)}</span></span>
+            <div class="row-head"><h2 class="row-title">${esc(w.titulo)}</h2><span class="row-meta">${esc(w.tipo)}</span></div>
             <p class="row-desc">${esc(w.texto)}</p>${w.resultado || link ? `<p class="work-result">${esc(w.resultado)}${link}</p>` : ''}
           </li>`;
   }).join('\n')}

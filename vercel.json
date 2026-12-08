@@ -4,6 +4,86 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/:locale(pt|en)",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/:locale(pt|en)/:path*",
+      "destination": "/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/photos",
+      "destination": "/sobre",
+      "permanent": true
+    },
+    {
+      "source": "/fotos",
+      "destination": "/sobre",
+      "permanent": true
+    },
+    {
+      "source": "/feed",
+      "destination": "/feed.xml",
+      "permanent": true
+    },
+    {
+      "source": "/feed/:format*",
+      "destination": "/feed.xml",
+      "permanent": true
+    },
+    {
+      "source": "/rss",
+      "destination": "/feed.xml",
+      "permanent": true
+    },
+    {
+      "source": "/favicon.ico",
+      "destination": "/assets/favicon.ico",
+      "permanent": true
+    },
+    {
+      "source": "/favicon.svg",
+      "destination": "/assets/favicon.svg",
+      "permanent": true
+    },
+    {
+      "source": "/favicon-16x16.png",
+      "destination": "/assets/favicon-16x16.png",
+      "permanent": true
+    },
+    {
+      "source": "/favicon-32x32.png",
+      "destination": "/assets/favicon-32x32.png",
+      "permanent": true
+    },
+    {
+      "source": "/apple-touch-icon.png",
+      "destination": "/assets/apple-touch-icon.png",
+      "permanent": true
+    },
+    {
+      "source": "/apple-touch-icon-precomposed.png",
+      "destination": "/assets/apple-touch-icon.png",
+      "permanent": true
+    },
+    {
+      "source": "/android-chrome-:size.png",
+      "destination": "/assets/android-chrome-:size.png",
+      "permanent": true
+    },
+    {
+      "source": "/site.webmanifest",
+      "destination": "/assets/site.webmanifest",
+      "permanent": true
+    },
+    {
+      "source": "/opengraph-image.png",
+      "destination": "/assets/opengraph-image.png",
+      "permanent": true
+    },
+    {
       "source": "/projetos",
       "destination": "/trabalhos",
       "permanent": true
