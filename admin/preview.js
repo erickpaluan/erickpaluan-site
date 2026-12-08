@@ -56,7 +56,7 @@
   const homeIntro = (site) => {
     const c = site.inicio || {};
     const text = [c.titulo, c.texto].filter(Boolean).map((t) => esc(t.trim())).join(' ');
-    return `<section class="intro"><p>${text || 'Escreva a apresentação.'}</p>${c.assinatura ? `<p class="hand-sign">${esc(c.assinatura)}</p>` : ''}</section>`;
+    return `<section class="intro"><p>${text || 'Escreva a apresentação.'}</p><p class="intro-links"><a href="https://www.frompaluan.com.br" target="_blank" rel="noopener">${esc((site.paluan || {}).botao || 'Conhecer a Paluan')} ↗</a>${site.email ? `<span aria-hidden="true"> · </span><a href="mailto:${esc(site.email)}">Fale comigo</a>` : ''}</p>${c.assinatura ? `<p class="hand-sign">${esc(c.assinatura)}</p>` : ''}</section>`;
   };
   const homeNow = (site) => {
     const a = site.agora || {};

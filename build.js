@@ -124,9 +124,14 @@ const siteHeader = (current) => `<header class="site-header">
         ${navLink('/sobre', 'Sobre', 'sobre', current)}
         ${navLink('/trabalhos', 'Trabalhos', 'trabalhos', current)}
         ${navLink('/blog', 'Blog', 'blog', current)}
-        <button class="theme-toggle" type="button" aria-label="Alternar tema" title="Alternar tema">${THEME_ICON}</button>
       </nav>
-    </header>`;
+      <button class="theme-toggle" type="button" aria-label="Alternar tema" title="Alternar tema">${THEME_ICON}</button>
+    </header>
+    <nav class="float-nav" aria-label="Menu flutuante" inert>
+      ${navLink('/sobre', 'Sobre', 'sobre', current)}
+      ${navLink('/trabalhos', 'Trabalhos', 'trabalhos', current)}
+      ${navLink('/blog', 'Blog', 'blog', current)}
+    </nav>`;
 
 const socialLinks = () => [
   ...(CONTENT.email ? [`<a href="mailto:${esc(CONTENT.email)}">E-mail</a>`] : []),
@@ -362,9 +367,19 @@ function homeIntro() {
   const text = [c.titulo, c.texto].filter(Boolean).map((t) => esc(t.trim())).join(' ');
   return `<section class="intro">
         <h1 class="visually-hidden">${esc(AUTHOR)}</h1>
-        <p>${text || AUTHOR}</p>${c.assinatura ? `
+        <p>${text || AUTHOR}</p>${introLinks()}${c.assinatura ? `
         <p class="hand-sign">${esc(c.assinatura)}</p>` : ''}
       </section>`;
+}
+
+// próximo passo logo na apresentação: Paluan e contato, como links de texto
+function introLinks() {
+  const links = [
+    `<a href="${PALUAN}" target="_blank" rel="noopener">${esc((CONTENT.paluan || {}).botao || 'Conhecer a Paluan')} ↗</a>`,
+    ...(CONTENT.email ? [`<a href="mailto:${esc(CONTENT.email)}">Fale comigo</a>`] : []),
+  ];
+  return `
+        <p class="intro-links">${links.join('<span aria-hidden="true"> · </span>')}</p>`;
 }
 
 // nota à mão (Paluan Hand) ao lado de um trabalho: na margem em telas largas, embaixo no celular

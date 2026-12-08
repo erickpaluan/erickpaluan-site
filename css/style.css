@@ -97,7 +97,10 @@ p { margin: 0 0 16px; }
 
 /* topo: nome e cargo à esquerda, menu discreto à direita */
 /* celular: nome e menu na mesma linha (em telas bem estreitas o menu desce) */
-.site-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; column-gap: 16px; margin-bottom: 48px; }
+/* celular: nome e botão de tema na primeira linha, menu inteiro na segunda, com espaço para o dedo */
+.site-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; row-gap: 14px; margin-bottom: 56px; }
+.site-header .brand { grid-column: 1; grid-row: 1; }
+.site-header .theme-toggle { grid-column: 2; grid-row: 1; margin: -8px -12px 0 0; }
 .brand { display: grid; text-decoration: none; line-height: 1.5; }
 .brand-name { color: var(--text); font-weight: 500; }
 .brand-role { color: var(--muted); }
@@ -110,7 +113,7 @@ p { margin: 0 0 16px; }
 .role-swap { animation: role-swap .3s ease-out; }
 @keyframes role-swap { from { opacity: 0; transform: translateY(5px); } }
 @media (prefers-reduced-motion: reduce) { .brand-menu { animation: none; } }
-.nav { display: flex; align-items: center; gap: 14px; margin: -10px -8px 0 0; color: var(--nav-idle); }
+.nav { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; column-gap: 28px; margin: 0; padding-top: 6px; border-top: 1px solid var(--border); color: var(--nav-idle); }
 /* área de toque de 44 px sem mudar o desenho */
 .nav a { position: relative; display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .nav a[aria-current="page"] { color: var(--accent); font-weight: 500; }
@@ -167,6 +170,8 @@ mark { background: none; color: inherit; }
 /* início */
 .intro h1 { margin-bottom: 16px; }
 .intro p { margin: 0; color: var(--text); }
+.intro p.intro-links { margin-top: 16px; color: var(--muted); }
+.intro-links a { color: var(--text); }
 
 /* páginas internas */
 .page-head { margin-bottom: 8px; }
@@ -222,10 +227,22 @@ mark { background: none; color: inherit; }
 .site-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: calc(var(--gap) * 1.3); color: var(--muted); font-size: .88rem; }
 .site-footer a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 
+/* menu flutuante: pílula embaixo, no centro; só aparece quando o cabeçalho sai da tela */
+.float-nav { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 15; display: flex; width: max-content; gap: 2px; padding: 4px; border: 1px solid var(--border); border-radius: 999px; background: color-mix(in srgb, var(--background) 90%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); box-shadow: 0 8px 28px var(--shadow); color: var(--nav-idle); opacity: 0; pointer-events: none; transform: translate(-50%, 12px); transition: opacity .25s ease, transform .25s ease; }
+.float-nav.is-visible { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.float-nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; text-decoration: none; transition: background-color .2s ease, color .2s ease; }
+.float-nav a[aria-current="page"] { background: var(--surface); color: var(--accent); font-weight: 500; }
+.float-nav a:focus-visible { outline-offset: -2px; }
+@media (hover: hover) { .float-nav a:hover { background: var(--surface); color: var(--text); } }
+@media (prefers-reduced-motion: reduce) { .float-nav { transition: none; } }
+
 /* voltar ao topo: aparece depois de rolar uma tela */
 .to-top { position: fixed; right: max(20px, env(safe-area-inset-right, 0px)); bottom: max(20px, env(safe-area-inset-bottom, 0px)); z-index: 10; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border); border-radius: 50%; background: var(--background); color: var(--muted); box-shadow: 0 4px 14px var(--shadow); cursor: pointer; opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .25s ease, transform .25s ease, color .2s ease, border-color .2s ease; }
 .to-top.is-visible { opacity: 1; pointer-events: auto; transform: none; }
 .to-top svg { display: block; }
+/* celular: o botão de voltar ao topo sobe para não encostar na pílula; e o fim da página ganha espaço para a pílula não cobrir o rodapé */
+@media (max-width: 560px) { .to-top { bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 60px); } .site-shell { padding-bottom: calc(max(40px, env(safe-area-inset-bottom, 0px)) + 64px); } }
+
 
 /* links para a Paluan (e só eles): marca-texto amarelo, como na marca dela */
 .site-shell a[href^="https://www.frompaluan.com.br"], .site-shell a[href^="https://frompaluan.com.br"] { color: var(--text); text-decoration: none; background: linear-gradient(transparent 58%, var(--paluan-mark) 58%, var(--paluan-mark) 92%, transparent 92%); transition: background-color .2s ease; }
@@ -270,8 +287,10 @@ h2:hover > .anchor, h3:hover > .anchor, .anchor:focus-visible { opacity: 1; }
 /* ---------- telas maiores (o celular é a base, acima) ---------- */
 @media (min-width: 561px) {
   .site-shell { padding: clamp(32px, 6vw, 64px) 24px 48px; }
-  .site-header { column-gap: 20px; margin-bottom: var(--gap); }
-  .nav { gap: 18px; margin-right: 0; }
+  /* telas maiores: nome à esquerda; menu e tema à direita, numa linha só e com mais respiro */
+  .site-header { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 20px; margin-bottom: var(--gap); }
+  .nav { grid-column: 2; grid-row: 1; column-gap: 32px; margin-top: -10px; padding-top: 0; border-top: 0; }
+  .site-header .theme-toggle { grid-column: 3; margin-top: -10px; }
   .row > a, .row--label { grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: baseline; }
   .row--label { grid-template-columns: 120px minmax(0, 1fr); column-gap: 16px; }
   .row-label { font-size: 1rem; }

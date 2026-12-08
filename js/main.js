@@ -266,3 +266,16 @@
     if (i !== 0) { i = 0; show(original); }
   });
 })();
+
+// Menu flutuante: aparece só quando o cabeçalho sai da tela
+(() => {
+  const floating = document.querySelector('.float-nav');
+  const header = document.querySelector('.site-header');
+  if (!floating || !header || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(([entry]) => {
+    const show = !entry.isIntersecting;
+    floating.classList.toggle('is-visible', show);
+    floating.inert = !show;
+  });
+  io.observe(header);
+})();
