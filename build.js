@@ -124,6 +124,7 @@ const siteHeader = (current) => `<header class="site-header">
         ${navLink('/sobre', 'Sobre', 'sobre', current)}
         ${navLink('/trabalhos', 'Trabalhos', 'trabalhos', current)}
         ${navLink('/blog', 'Blog', 'blog', current)}
+        <button class="menu-theme" type="button" hidden>${THEME_ICON}<span data-theme-label>Escuro</span></button>
       </nav>
       <button class="theme-toggle" type="button" aria-label="Alternar tema" title="Alternar tema">${THEME_ICON}</button>
       <button class="menu-toggle" type="button" aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menu" hidden><span class="menu-icon" aria-hidden="true"></span></button>

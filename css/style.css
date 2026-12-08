@@ -126,16 +126,22 @@ p { margin: 0 0 16px; }
 .menu-icon::before { content: ""; position: absolute; left: 0; top: 7px; }
 .menu-toggle[aria-expanded="true"] .menu-icon { transform: rotate(45deg); }
 .menu-toggle[aria-expanded="true"] .menu-icon::before { transform: translateY(-7px) rotate(-90deg); }
-@media (max-width: 560px) {
-  .site-header.has-menu { grid-template-columns: minmax(0, 1fr) auto auto; }
-  .site-header.has-menu .theme-toggle { margin-right: 0; }
-  .site-header.has-menu .menu-toggle:not([hidden]) { display: inline-grid; grid-column: 3; grid-row: 1; }
-  .site-header.has-menu .nav { display: none; flex-direction: column; align-items: stretch; padding: 8px 0 16px; font-size: 1.25rem; }
-  .site-header.has-menu .nav a { min-height: 52px; color: var(--text); }
-  .site-header.has-menu .nav a[aria-current="page"] { color: var(--accent); }
-  .site-header.is-open { background: var(--background); box-shadow: 0 1px 0 var(--border); }
-  .site-header.is-open .nav { display: flex; animation: menu-in .2s ease-out; }
-}
+/* com JS: o menu fica ao lado do nome quando cabe; quando não cabe (e desceria para baixo do nome), vira hambúrguer */
+.site-header.has-menu { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 20px; }
+.site-header.has-menu .nav { grid-column: 2; grid-row: 1; column-gap: 32px; }
+.site-header.has-menu .theme-toggle { grid-column: 3; }
+/* no hambúrguer o botão de tema vai para dentro do menu, com o nome escrito */
+.menu-theme { display: none; }
+.site-header.is-compact { grid-template-columns: minmax(0, 1fr) auto; }
+.site-header.is-compact > .theme-toggle { display: none; }
+.site-header.is-compact .menu-toggle:not([hidden]) { display: inline-grid; grid-column: 2; grid-row: 1; }
+.site-header.is-compact .menu-theme:not([hidden]) { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; text-align: left; cursor: pointer; }
+.menu-theme svg { width: 18px; height: 18px; transition: transform .5s cubic-bezier(.4, 0, .2, 1); }
+.site-header.is-compact .nav { display: none; grid-column: 1 / -1; grid-row: 2; flex-direction: column; align-items: stretch; padding: 8px 0 16px; font-size: 1.25rem; }
+.site-header.is-compact .nav a { min-height: 52px; color: var(--text); }
+.site-header.is-compact .nav a[aria-current="page"] { color: var(--accent); }
+.site-header.is-compact.is-open { background: var(--background); box-shadow: 0 1px 0 var(--border); }
+.site-header.is-compact.is-open .nav { display: flex; animation: menu-in .2s ease-out; }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } }
 .brand { display: grid; text-decoration: none; line-height: 1.5; }
 .brand-name { color: var(--text); font-weight: 500; }
