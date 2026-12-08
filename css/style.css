@@ -135,7 +135,7 @@ p { margin: 0 0 16px; }
 .js .site-header .nav { grid-column: 2; grid-row: 1; column-gap: 32px; }
 .js .site-header .theme-toggle { grid-column: 3; }
 /* antes do JS medir, telas estreitas já nascem com o hambúrguer (o menu não aparece e some) */
-@media (max-width: 459px) {
+@media (max-width: 444px) { /* mesmo ponto em que o JS troca para o hambúrguer com a fonte Inter */
   .js .site-header:not(.has-menu) { grid-template-columns: minmax(0, 1fr) auto; }
   .js .site-header:not(.has-menu) .nav, .js .site-header:not(.has-menu) > .theme-toggle { display: none; }
   .js .site-header:not(.has-menu) .menu-toggle { display: inline-grid; grid-column: 2; grid-row: 1; }
@@ -160,7 +160,7 @@ p { margin: 0 0 16px; }
 .site-header.is-compact .nav a:active, .site-header.is-compact .menu-theme:active { background: color-mix(in srgb, var(--text) 7%, transparent); opacity: 1; }
 .site-header.is-compact .nav a[aria-current="page"] { color: var(--accent); }
 .brand { display: grid; text-decoration: none; line-height: 1.5; }
-.brand-name { color: var(--text); font-weight: 500; }
+.brand-name { color: var(--text); font-weight: 500; white-space: nowrap; } /* o nome nunca quebra: se não couber com o menu, entra o hambúrguer */
 .brand-role { color: var(--muted); }
 .brand { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* toque longo abre o menu do painel, não o do sistema */
 .brand-menu { position: absolute; z-index: 20; min-width: 180px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--background); box-shadow: 0 8px 24px var(--shadow); animation: brand-menu-in .15s ease-out; }

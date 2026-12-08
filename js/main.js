@@ -326,7 +326,7 @@
     const style = getComputedStyle(header);
     const room = header.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     const needed = textWidth(name) + COL_GAP + navWidth + COL_GAP + (toggle ? toggle.offsetWidth : 0);
-    const compact = needed > room;
+    const compact = needed + 8 > room; // folga de 8 px: o nome nunca encosta no menu nem quebra
     if (!compact) setOpen(false);
     header.classList.toggle('is-compact', compact);
   };
