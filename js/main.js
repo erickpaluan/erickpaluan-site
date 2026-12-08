@@ -26,8 +26,11 @@
         syncLabels();
       };
       // troca de tema num esmaecer só (uma "foto" da tela), em vez de animar a cor de cada elemento
-      if (!reduceMotion && document.startViewTransition) document.startViewTransition(apply);
-      else apply();
+      // a classe vt-tema separa esse esmaecer da troca de página (que sobe e desce o conteúdo)
+      if (!reduceMotion && document.startViewTransition) {
+        root.classList.add('vt-tema');
+        document.startViewTransition(apply).finished.finally(() => root.classList.remove('vt-tema'));
+      } else apply();
     });
   });
 
@@ -347,7 +350,7 @@
   button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
   const closeNow = () => { quiet(); setOpen(false); };
   // ao tocar num item, o menu se recolhe (como no iOS) e só então a página troca
-  const CLOSE_MS = 220;
+  const CLOSE_MS = 140;
   nav.addEventListener('click', (event) => {
     const link = event.target.closest('a');
     if (!link) return;
