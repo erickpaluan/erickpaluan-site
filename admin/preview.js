@@ -131,7 +131,6 @@ ${posts.length ? groups.map((g) => `<section class="block month-group"><h2 class
         ${head}
         ${tags}${p.coverUrl ? `<figure class="article-cover"><img src="${esc(p.coverUrl)}" alt="${esc(p.imageAlt)}"></figure>` : ''}
         <div class="article-body">${localImages(md(body)) || '<p style="opacity:.4">Escreva aqui…</p>'}</div>
-        ${p.isNote ? '' : '<aside class="post-cta"><p>Obrigado por ler. Se quiser comentar, é só <a href="mailto:">me mandar um e-mail</a>.</p></aside>'}
       </article>`;
   };
 
