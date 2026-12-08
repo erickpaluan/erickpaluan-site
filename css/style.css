@@ -320,7 +320,17 @@ mark { background: none; color: inherit; }
 /* da segunda página em diante não há animação de entrada: a troca é um esmaecer entre as páginas */
 .is-returning #conteudo > * { animation: none; }
 @view-transition { navigation: auto; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
+/* na troca de página o cabeçalho fica parado; o conteúdo antigo some rápido e o novo aparece em seguida (sem textos sobrepostos) */
+.site-header { view-transition-name: cabecalho; }
+::view-transition-group(cabecalho) { animation: none; }
+::view-transition-old(cabecalho) { display: none; }
+::view-transition-new(cabecalho) { animation: none; }
+::view-transition-old(root) { animation: vt-out .12s ease-in both; }
+::view-transition-new(root) { animation: vt-in .22s var(--ios-ease) .06s both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }
+/* fechar o menu sem animação (ao trocar de página), para ele não aparecer na transição */
+.site-header.is-instant, .site-header.is-instant *, .site-header.is-instant *::before, .site-header.is-instant *::after { transition: none !important; }
 #conteudo > :nth-child(2) { animation-delay: .06s; }
 #conteudo > :nth-child(3) { animation-delay: .12s; }
 #conteudo > :nth-child(4) { animation-delay: .18s; }

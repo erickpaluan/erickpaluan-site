@@ -309,7 +309,13 @@
   // largura do texto do nome (o elemento em si pode esticar até a coluna inteira)
   const textWidth = (el) => { const range = document.createRange(); range.selectNodeContents(el); return Math.ceil(range.getBoundingClientRect().width); };
   // largura dos itens do menu no tamanho normal (medida antes de o menu virar lista grande)
+  // sem animação enquanto mede e arruma o cabeçalho (senão o menu "abre e fecha" sozinho ao carregar)
+  const quiet = () => {
+    header.classList.add('is-instant');
+    requestAnimationFrame(() => requestAnimationFrame(() => header.classList.remove('is-instant')));
+  };
   const measure = () => {
+    quiet();
     const wasCompact = header.classList.contains('is-compact');
     header.classList.remove('is-compact');
     navWidth = links.reduce((sum, link) => sum + link.scrollWidth, 0) + NAV_GAP * (links.length - 1);
@@ -327,16 +333,23 @@
     const room = header.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     const needed = textWidth(name) + COL_GAP + navWidth + COL_GAP + (toggle ? toggle.offsetWidth : 0);
     const compact = needed + 8 > room; // folga de 8 px: o nome nunca encosta no menu nem quebra
+    if (compact === header.classList.contains('is-compact')) return;
+    quiet();
     if (!compact) setOpen(false);
     header.classList.toggle('is-compact', compact);
   };
+  quiet();
   header.classList.add('has-menu');
   measure();
   fit();
   if (document.fonts) document.fonts.ready.then(() => { measure(); fit(); });
   new ResizeObserver(fit).observe(header);
   button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
-  nav.addEventListener('click', (event) => { if (event.target.closest('a')) setOpen(false); });
+  // ao tocar num item, o menu fecha na hora (sem animação), para não aparecer na troca de página
+  const closeNow = () => { quiet(); setOpen(false); };
+  nav.addEventListener('click', (event) => { if (event.target.closest('a')) closeNow(); });
+  addEventListener('pageswap', closeNow); // antes de o navegador tirar a "foto" da página que sai
+  addEventListener('pageshow', (event) => { if (event.persisted) closeNow(); }); // voltar pelo histórico
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && header.classList.contains('is-open')) { setOpen(false); button.focus(); }
   });
