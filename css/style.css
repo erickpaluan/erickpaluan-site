@@ -66,19 +66,19 @@ p { margin: 0 0 16px; }
 [hidden] { display: none !important; }
 
 /* links dentro do texto: traço embaixo em repouso; no hover o traço some e o link ganha fundo azul com texto claro */
-.intro p a, .block p a, .page-head p a, .prose a, .article-body a, .post-cta a, .work-result a, .links-line a {
+.intro p a, .block p a, .page-head p a, .prose a, .article-body a, .work-result a, .links-line a {
   text-decoration: underline;
   text-decoration-color: var(--accent);
   text-decoration-thickness: 1px;
   text-underline-offset: .25em;
   transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
 }
-.intro p a:focus-visible, .block p a:focus-visible, .page-head p a:focus-visible, .prose a:focus-visible, .article-body a:focus-visible, .post-cta a:focus-visible, .work-result a:focus-visible, .links-line a:focus-visible,
+.intro p a:focus-visible, .block p a:focus-visible, .page-head p a:focus-visible, .prose a:focus-visible, .article-body a:focus-visible:focus-visible, .work-result a:focus-visible, .links-line a:focus-visible,
 .site-shell a[href^="https://www.frompaluan.com.br"]:focus-visible, .site-shell a[href^="https://frompaluan.com.br"]:focus-visible {
   outline: none; color: var(--on-accent); text-decoration: none; background: var(--accent); box-shadow: 0 0 0 2px var(--accent);
 }
 @media (hover: hover) {
-  .intro p a:hover, .block p a:hover, .page-head p a:hover, .prose a:hover, .article-body a:hover, .post-cta a:hover, .work-result a:hover, .links-line a:hover,
+  .intro p a:hover, .block p a:hover, .page-head p a:hover, .prose a:hover, .article-body a:hover:hover, .work-result a:hover, .links-line a:hover,
   .site-shell a[href^="https://www.frompaluan.com.br"]:hover, .site-shell a[href^="https://frompaluan.com.br"]:hover {
     opacity: 1; color: var(--on-accent); text-decoration: none; background: var(--accent); box-shadow: 0 0 0 2px var(--accent);
   }
@@ -196,8 +196,6 @@ mark { background: none; color: inherit; }
 .article-body table { display: block; max-width: 100%; margin: 0 0 20px; overflow-x: auto; border-collapse: collapse; font-size: .92rem; }
 .article-body th, .article-body td { padding: 8px 12px; border: 1px solid var(--border); text-align: left; }
 .article-body th { background: var(--surface); }
-.post-cta { margin-top: var(--gap); }
-.post-cta p { margin: 0; color: var(--muted); }
 
 /* rodapé */
 .site-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: calc(var(--gap) * 1.3); color: var(--muted); font-size: .88rem; }

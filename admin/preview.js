@@ -131,7 +131,6 @@ ${posts.length ? groups.map((g) => `<section class="block month-group"><h2 class
         ${head}
         ${tags}${p.coverUrl ? `<figure class="article-cover"><img src="${esc(p.coverUrl)}" alt="${esc(p.imageAlt)}"></figure>` : ''}
         <div class="article-body">${localImages(md(body)) || '<p style="opacity:.4">Escreva aqui…</p>'}</div>
-        <aside class="post-cta"><p>Escrito por ${esc(author)}. Se você tem um negócio pequeno travado por processo, organização ou presença, é isso que eu resolvo com a <a href="${PALUAN}">Paluan</a>.</p></aside>
       </article>`;
   };
 
