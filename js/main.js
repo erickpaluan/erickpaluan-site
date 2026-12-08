@@ -349,16 +349,11 @@
   new ResizeObserver(fit).observe(header);
   button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
   const closeNow = () => { quiet(); setOpen(false); };
-  // ao tocar num item, o menu se recolhe (como no iOS) e só então a página troca
-  const CLOSE_MS = 140;
+  // ao tocar num item, o menu se recolhe (como no iOS) junto com a saída da página (ver "Troca de página")
   nav.addEventListener('click', (event) => {
-    const link = event.target.closest('a');
-    if (!link) return;
-    const plain = event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && !link.target && !link.hasAttribute('download');
-    if (!header.classList.contains('is-open') || !plain || matchMedia('(prefers-reduced-motion: reduce)').matches) { closeNow(); return; }
-    event.preventDefault();
-    setOpen(false);
-    setTimeout(() => { location.href = link.href; }, CLOSE_MS);
+    if (!event.target.closest('a')) return;
+    if (event.defaultPrevented && header.classList.contains('is-open')) setOpen(false);
+    else closeNow();
   });
   addEventListener('pageswap', closeNow); // antes de o navegador tirar a "foto" da página que sai
   addEventListener('pageshow', (event) => { if (event.persisted) closeNow(); }); // voltar pelo histórico
@@ -370,4 +365,27 @@
   addEventListener('scroll', () => {
     if (header.classList.contains('is-open') && Math.abs(scrollY - openedAt) > 12) setOpen(false);
   }, { passive: true });
+})();
+
+// Troca de página: o conteúdo sobe um pouco e some, e a próxima página entra com uma subida curta.
+// Feita no próprio site (classe is-leaving + CSS), para funcionar igual em qualquer navegador.
+(() => {
+  const root = document.documentElement;
+  const PAGE_MS = 140; // mesmo tempo do menu fechando (--page-dur no CSS)
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // captura: roda antes do menu, que então só fecha (com animação) em vez de fechar na hora
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (link.target || link.hasAttribute('download')) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || url.pathname.startsWith('/admin')) return;
+    if (url.pathname === location.pathname && url.search === location.search) return; // âncora na mesma página
+    if (/\.(pdf|xml|png|jpe?g|webp|svg|zip)$/i.test(url.pathname)) return;
+    event.preventDefault();
+    root.classList.add('is-leaving');
+    setTimeout(() => { location.href = url.href; }, PAGE_MS);
+  }, true);
+  // voltar pelo histórico mostra a página guardada: ela não pode ficar sumida
+  addEventListener('pageshow', (event) => { if (event.persisted) root.classList.remove('is-leaving'); });
 })();
