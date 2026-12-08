@@ -1,4 +1,11 @@
 @font-face {
+  font-family: "Paluan Hand";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/paluan-hand-sc-bold.woff2") format("woff2"); /* fonte do Erick (versão preliminar, SC) */
+}
+@font-face {
   font-family: "Inter";
   font-style: normal;
   font-weight: 100 900;
@@ -137,6 +144,19 @@ mark { background: none; color: inherit; }
 .row-meta { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .row-desc { color: var(--muted); }
 .badge { color: var(--muted); }
+
+/* toque à mão (Paluan Hand): assinatura no fim da apresentação e notas ao lado de alguns trabalhos */
+.hand-sign, .hand-note { color: var(--accent); font-family: "Paluan Hand", var(--font); font-weight: 700; }
+.intro p.hand-sign { display: inline-block; margin: 14px 0 0; color: var(--accent); font-size: 1.9rem; line-height: 1; transform: rotate(-3deg); transform-origin: left; }
+.has-note { position: relative; }
+/* celular: a nota fica embaixo do item */
+.hand-note { display: flex; align-items: center; gap: 6px; margin: -6px 0 10px; font-size: 1.3rem; line-height: 1; transform: rotate(-1.5deg); transform-origin: left; pointer-events: none; }
+.note-arrow { width: 26px; height: 14px; flex: none; transform: scaleY(-1) rotate(-20deg); }
+/* telas largas: a nota vai para a margem direita, com a seta apontando para o item */
+@media (min-width: 1040px) {
+  .hand-note { position: absolute; top: 50%; left: calc(100% + 20px); margin: 0; white-space: nowrap; transform: translateY(-50%) rotate(-3deg); }
+  .note-arrow { width: 34px; height: 18px; transform: none; }
+}
 /* "Agora": rótulo à esquerda, texto ao lado */
 .row--label { column-gap: 16px; }
 .row-label { color: var(--muted); font-size: .9rem; }

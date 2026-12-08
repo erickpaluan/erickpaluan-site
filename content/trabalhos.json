@@ -26,6 +26,7 @@
       "titulo": "Gráfica de grande porte",
       "texto": "Um sistema de modelos e regras para a equipe de criação parar de recomeçar cada arte do zero.",
       "resultado": "Em uso diário há mais de dez anos.",
+      "nota": "dez anos em uso, todo dia",
       "link": ""
     },
     {
@@ -33,6 +34,7 @@
       "titulo": "Windows 10 Mobile",
       "texto": "Redesenho da tela de atualização para conversar com a versão de computador.",
       "resultado": "Reconhecido pela Microsoft em 2016.",
+      "nota": "a Microsoft viu esse!",
       "link": "/blog/windows10-mobile-concept"
     },
     {
