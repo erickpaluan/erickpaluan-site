@@ -330,10 +330,11 @@ mark { background: none; color: inherit; }
 ::view-transition-group(cab-nome), ::view-transition-group(cab-menu), ::view-transition-group(cab-tema), ::view-transition-group(cab-hamburguer) { animation: none; }
 ::view-transition-old(cab-nome), ::view-transition-old(cab-menu), ::view-transition-old(cab-tema), ::view-transition-old(cab-hamburguer) { display: none; }
 ::view-transition-new(cab-nome), ::view-transition-new(cab-menu), ::view-transition-new(cab-tema), ::view-transition-new(cab-hamburguer) { animation: none; }
-::view-transition-old(root) { animation: vt-out .12s ease-in both; }
-::view-transition-new(root) { animation: vt-in .22s var(--ios-ease) .06s both; }
-@keyframes vt-out { to { opacity: 0; } }
-@keyframes vt-in { from { opacity: 0; } }
+/* a página que sai sobe um pouco e some; a nova sobe do mesmo jeito e aparece, no tempo do iOS */
+::view-transition-old(root) { animation: vt-out .15s cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: vt-in var(--ios-dur) var(--ios-ease) .13s both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-10px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(16px); } }
 /* fechar o menu sem animação (ao trocar de página), para ele não aparecer na transição */
 .site-header.is-instant, .site-header.is-instant *, .site-header.is-instant *::before, .site-header.is-instant *::after { transition: none !important; }
 #conteudo > :nth-child(2) { animation-delay: .06s; }
