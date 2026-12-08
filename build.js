@@ -117,7 +117,13 @@ const headAssets = (p) => `<link rel="icon" href="${p}assets/favicon.svg" type="
 const THEME_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>';
 
 // current: 'sobre' | 'trabalhos' | 'blog' | null
-const navLink = (href, label, key, current) => `<a href="${href}"${current === key ? ' aria-current="page"' : ''}>${label}</a>`;
+const NAV_ICONS = {
+  sobre: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg>',
+  trabalhos: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="7" width="17" height="12.5" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/></svg>',
+  blog: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 6h14M5 10.5h14M5 15h9M5 19.5h6"/></svg>',
+};
+// o ícone só aparece no menu hambúrguer
+const navLink = (href, label, key, current) => `<a href="${href}"${current === key ? ' aria-current="page"' : ''}><span class="nav-icon">${NAV_ICONS[key]}</span>${label}</a>`;
 const siteHeader = (current) => `<header class="site-header">
       <a class="brand" href="/" aria-label="${AUTHOR} — início"><span class="brand-name">${AUTHOR}</span><span class="brand-role">${esc(CONTENT.cargo || 'Designer')}</span></a>
       <nav class="nav" id="menu-principal" aria-label="Navegação principal">
