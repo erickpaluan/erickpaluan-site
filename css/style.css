@@ -156,6 +156,9 @@ p { margin: 0 0 16px; }
 @keyframes brand-menu-in { from { opacity: 0; transform: translateY(-4px); } }
 .brand-role { display: inline-block; }
 .role-swap { animation: role-swap .3s ease-out; }
+/* o cargo fica invisível (guardando o lugar) e só aparece com o mouse parado no nome, ou com o foco do teclado */
+.site-header .brand-role { opacity: 0; transform: translateX(-6px); transition: opacity .3s ease, transform .3s ease; }
+.site-header .brand.is-revealed .brand-role, .site-header .brand:focus-visible .brand-role { opacity: 1; transform: none; }
 @keyframes role-swap { from { opacity: 0; transform: translateY(5px); } }
 @media (prefers-reduced-motion: reduce) { .brand-menu { animation: none; } }
 .nav { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; column-gap: 28px; margin: 0; color: var(--nav-idle); }
