@@ -15,8 +15,8 @@
   --text: #1d1d1f;
   --muted: #5f6668;
   --border: #e4e7e8;
-  --accent: #26384d; /* azul escuro e mudo, só nos destaques */
-  --nav-idle: #8d9395; /* menu: itens inativos mais claros, o da página atual em azul */
+  --accent: #1d4577; /* azul escuro, só nos destaques */
+  --nav-idle: #6e7577; /* menu: itens inativos mais claros, o da página atual em azul */
   --on-accent: #fff;
   --paluan-mark: rgba(245, 196, 81, .55); /* amarelo marca-texto: só nos links da Paluan */
   --brand: #1d1d1f;
@@ -37,8 +37,8 @@
   --text: #f2f2f2;
   --muted: #9a9a9f;
   --border: #2c2c2e;
-  --accent: #9fb4cc;
-  --nav-idle: #6e6e73;
+  --accent: #a3c2e8;
+  --nav-idle: #808085;
   --on-accent: #111111;
   --paluan-mark: rgba(245, 196, 81, .32);
   --brand: #f2f2f2;
@@ -114,6 +114,7 @@ p { margin: 0 0 16px; }
 h1 { margin: 0 0 16px; color: var(--text); font: 600 clamp(1.45rem, 1.2rem + 1vw, 1.75rem)/1.25 var(--font); letter-spacing: -.02em; text-wrap: balance; }
 h2 { margin: 0; font: inherit; }
 mark { background: none; color: inherit; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* seções */
 .block { margin-top: var(--gap); }

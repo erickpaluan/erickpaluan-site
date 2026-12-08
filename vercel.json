@@ -4,13 +4,18 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/projetos",
-      "destination": "/trabalhos",
+      "source": "/favicon.ico",
+      "destination": "/assets/favicon.ico",
       "permanent": true
     },
     {
-      "source": "/projects",
-      "destination": "/trabalhos",
+      "source": "/apple-touch-icon.png",
+      "destination": "/assets/apple-touch-icon.png",
+      "permanent": true
+    },
+    {
+      "source": "/apple-touch-icon-precomposed.png",
+      "destination": "/assets/apple-touch-icon.png",
       "permanent": true
     },
     {

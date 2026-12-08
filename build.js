@@ -74,7 +74,8 @@ function parseFrontmatter(raw, file) {
 // ids nos títulos (para links diretos como #minha-secao)
 marked.use({
   renderer: {
-    heading({ tokens, depth, text }) {
+    heading({ tokens, depth: raw, text }) {
+      const depth = Math.max(raw, 2); // o h1 da página é o título do post; "# algo" no texto vira h2
       const id = slugify(text);
       const anchor = depth === 2 || depth === 3 ? ` <a class="anchor" href="#${id}" aria-label="Link direto para esta seção">#</a>` : '';
       return `<h${depth} id="${id}">${this.parser.parseInline(tokens)}${anchor}</h${depth}>\n`;
@@ -360,6 +361,7 @@ function homeIntro() {
   const c = CONTENT.inicio || {};
   const text = [c.titulo, c.texto].filter(Boolean).map((t) => esc(t.trim())).join(' ');
   return `<section class="intro">
+        <h1 class="visually-hidden">${esc(AUTHOR)}</h1>
         <p>${text || AUTHOR}</p>
       </section>`;
 }
@@ -412,7 +414,7 @@ ${items.map((w) => {
     const external = /^https?:/.test(w.link || '');
     const link = w.link ? ` <a href="${esc(w.link)}"${external ? ' target="_blank" rel="noopener"' : ''}>Ler a história${external ? ' ↗' : ''}</a>` : '';
     return `          <li class="row row--detail work" id="${slugify(w.titulo)}">
-            <span class="row-head"><h2 class="row-title">${esc(w.titulo)}</h2><span class="row-meta">${esc(w.tipo || '')}</span></span>
+            <div class="row-head"><h2 class="row-title">${esc(w.titulo)}</h2><span class="row-meta">${esc(w.tipo || '')}</span></div>
             <p class="row-desc">${esc(w.texto || '')}</p>${w.resultado || link ? `
             <p class="work-result">${esc(w.resultado || '')}${link}</p>` : ''}
           </li>`;
