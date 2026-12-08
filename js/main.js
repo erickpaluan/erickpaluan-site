@@ -321,7 +321,9 @@
     navWidth = links.reduce((sum, link) => sum + link.scrollWidth, 0) + NAV_GAP * (links.length - 1);
     header.classList.toggle('is-compact', wasCompact);
   };
+  let openedAt = 0;
   const setOpen = (open) => {
+    if (open) openedAt = scrollY;
     header.classList.toggle('is-open', open);
     button.setAttribute('aria-expanded', String(open));
     button.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
@@ -347,4 +349,8 @@
     if (event.key === 'Escape' && header.classList.contains('is-open')) { setOpen(false); button.focus(); }
   });
   document.addEventListener('click', (event) => { if (!header.contains(event.target)) setOpen(false); });
+  // rolar a página fecha o menu (com uma folga para não fechar com um toque que mexe a tela)
+  addEventListener('scroll', () => {
+    if (header.classList.contains('is-open') && Math.abs(scrollY - openedAt) > 12) setOpen(false);
+  }, { passive: true });
 })();
