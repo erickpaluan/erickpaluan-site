@@ -275,3 +275,26 @@
   update();
   addEventListener('scroll', update, { passive: true });
 })();
+
+// Celular: menu hambúrguer. Fecha com Esc, ao tocar num link ou fora do menu, e ao alargar a tela
+(() => {
+  const header = document.querySelector('.site-header');
+  const button = header && header.querySelector('.menu-toggle');
+  const nav = header && header.querySelector('.nav');
+  if (!button || !nav) return;
+  const mobile = matchMedia('(max-width: 560px)');
+  button.hidden = false;
+  header.classList.add('has-menu');
+  const setOpen = (open) => {
+    header.classList.toggle('is-open', open);
+    button.setAttribute('aria-expanded', String(open));
+    button.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+  };
+  button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+  nav.addEventListener('click', (event) => { if (event.target.closest('a')) setOpen(false); });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && header.classList.contains('is-open')) { setOpen(false); button.focus(); }
+  });
+  document.addEventListener('click', (event) => { if (!header.contains(event.target)) setOpen(false); });
+  mobile.addEventListener('change', () => setOpen(false));
+})();
