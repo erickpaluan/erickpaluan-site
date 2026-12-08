@@ -109,12 +109,14 @@ p { margin: 0 0 16px; }
 /* fixo no topo ao rolar, com fundo da página e uma linha fina embaixo depois que a página rola */
 .site-header { position: sticky; top: 0; z-index: 12; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: 2px; margin: -12px 0 48px; padding: max(12px, env(safe-area-inset-top, 0px)) 0 4px; background: var(--background); box-shadow: 0 1px 0 transparent; transition: box-shadow .2s ease; }
 .site-header.is-stuck { box-shadow: 0 1px 0 var(--border); }
-/* ao rolar, o fundo do cabeçalho ocupa a largura toda, fica levemente transparente e desfoca o que passa por baixo */
+/* ao rolar: efeito de borda do iOS 26. Sem linha; o conteúdo some aos poucos sob o cabeçalho,
+   com um desfoque que vai diminuindo e a cor do fundo que se dissolve até ficar transparente */
 .site-header { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); padding-left: calc(50vw - 50%); padding-right: calc(50vw - 50%); }
-@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .site-header { transition: box-shadow .2s ease, background-color .2s ease; }
-  .site-header.is-stuck { background: color-mix(in srgb, var(--background) 85%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
-}
+.site-header.is-stuck { background: transparent; box-shadow: none; }
+.site-header::before, .site-header::after { content: ""; position: absolute; z-index: -1; top: 0; right: 0; bottom: -32px; left: 0; opacity: 0; transition: opacity .25s ease; pointer-events: none; }
+.site-header::before { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent); mask-image: linear-gradient(to bottom, #000 40%, transparent); }
+.site-header::after { background: linear-gradient(to bottom, var(--background) 0%, color-mix(in srgb, var(--background) 85%, transparent) 45%, color-mix(in srgb, var(--background) 40%, transparent) 75%, transparent); }
+.site-header.is-stuck::before, .site-header.is-stuck::after { opacity: 1; }
 /* celular e telas menores: só o nome; o cargo aparece a partir do tablet */
 .site-header .brand-role { display: none; }
 .site-header .brand { grid-column: 1; grid-row: 1; }
@@ -140,7 +142,8 @@ p { margin: 0 0 16px; }
 .site-header.is-compact .nav { display: none; grid-column: 1 / -1; grid-row: 2; flex-direction: column; align-items: stretch; padding: 8px 0 16px; font-size: 1.25rem; }
 .site-header.is-compact .nav a { min-height: 52px; color: var(--text); }
 .site-header.is-compact .nav a[aria-current="page"] { color: var(--accent); }
-.site-header.is-compact.is-open { background: var(--background); box-shadow: 0 1px 0 var(--border); }
+.site-header.is-compact.is-open { background: var(--background); }
+.site-header.is-compact.is-open::before, .site-header.is-compact.is-open::after { opacity: 1; }
 .site-header.is-compact.is-open .nav { display: flex; animation: menu-in .2s ease-out; }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } }
 .brand { display: grid; text-decoration: none; line-height: 1.5; }
@@ -153,6 +156,9 @@ p { margin: 0 0 16px; }
 @keyframes brand-menu-in { from { opacity: 0; transform: translateY(-4px); } }
 .brand-role { display: inline-block; }
 .role-swap { animation: role-swap .3s ease-out; }
+/* o cargo fica invisível (guardando o lugar) e só aparece com o mouse parado no nome, ou com o foco do teclado */
+.site-header .brand-role { opacity: 0; transform: translateX(-6px); transition: opacity .3s ease, transform .3s ease; }
+.site-header .brand.is-revealed .brand-role, .site-header .brand:focus-visible .brand-role { opacity: 1; transform: none; }
 @keyframes role-swap { from { opacity: 0; transform: translateY(5px); } }
 @media (prefers-reduced-motion: reduce) { .brand-menu { animation: none; } }
 .nav { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; column-gap: 28px; margin: 0; color: var(--nav-idle); }

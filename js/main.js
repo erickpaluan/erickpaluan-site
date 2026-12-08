@@ -249,29 +249,44 @@
   brand.addEventListener('click', (event) => { if (opened) { event.preventDefault(); opened = false; } });
 })();
 
-// Segredinho: com o mouse em cima do nome, "Designer" vai trocando; ao sair, volta.
-// Só onde há mouse e sem "reduzir movimento". Leitor de tela usa o aria-label do link e não percebe a troca.
+// Segredinho: "Designer" fica invisível. Com o mouse parado em cima do nome, ele aparece e vai trocando
+// (Dev, Analista, Gamer); ao sair, some de novo. Leitor de tela usa o aria-label do link e não percebe a troca.
 (() => {
   const role = document.querySelector('.brand-role');
-  if (!role || !matchMedia('(hover: hover)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!role || !matchMedia('(hover: hover)').matches) return;
   const brand = role.closest('.brand');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const original = role.textContent;
   const words = [original, 'Dev', 'Analista', 'Gamer'];
+  const REST = 450; // quanto tempo o mouse precisa ficar parado
   let i = 0;
-  let timer = null;
+  let restTimer = null;
+  let cycle = null;
   const show = (text) => {
     role.classList.remove('role-swap');
     void role.offsetWidth;
     role.textContent = text;
     role.classList.add('role-swap');
   };
-  brand.addEventListener('mouseenter', () => {
-    clearInterval(timer);
-    timer = setInterval(() => { i = (i + 1) % words.length; show(words[i]); }, 750);
-  });
+  const reveal = () => {
+    brand.classList.add('is-revealed');
+    if (reduceMotion) return;
+    clearInterval(cycle);
+    cycle = setInterval(() => { i = (i + 1) % words.length; show(words[i]); }, 900);
+  };
+  const waitForRest = () => {
+    if (brand.classList.contains('is-revealed')) return;
+    clearTimeout(restTimer);
+    restTimer = setTimeout(reveal, REST);
+  };
+  brand.addEventListener('mouseenter', waitForRest);
+  brand.addEventListener('mousemove', waitForRest);
   brand.addEventListener('mouseleave', () => {
-    clearInterval(timer);
-    if (i !== 0) { i = 0; show(original); }
+    clearTimeout(restTimer);
+    clearInterval(cycle);
+    brand.classList.remove('is-revealed');
+    i = 0;
+    setTimeout(() => { if (!brand.classList.contains('is-revealed')) { role.classList.remove('role-swap'); role.textContent = original; } }, 300);
   });
 })();
 
@@ -306,7 +321,9 @@
     navWidth = links.reduce((sum, link) => sum + link.scrollWidth, 0) + NAV_GAP * (links.length - 1);
     header.classList.toggle('is-compact', wasCompact);
   };
+  let openedAt = 0;
   const setOpen = (open) => {
+    if (open) openedAt = scrollY;
     header.classList.toggle('is-open', open);
     button.setAttribute('aria-expanded', String(open));
     button.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
@@ -332,4 +349,8 @@
     if (event.key === 'Escape' && header.classList.contains('is-open')) { setOpen(false); button.focus(); }
   });
   document.addEventListener('click', (event) => { if (!header.contains(event.target)) setOpen(false); });
+  // rolar a página fecha o menu (com uma folga para não fechar com um toque que mexe a tela)
+  addEventListener('scroll', () => {
+    if (header.classList.contains('is-open') && Math.abs(scrollY - openedAt) > 12) setOpen(false);
+  }, { passive: true });
 })();
