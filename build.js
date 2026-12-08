@@ -362,9 +362,14 @@ function homeIntro() {
   const text = [c.titulo, c.texto].filter(Boolean).map((t) => esc(t.trim())).join(' ');
   return `<section class="intro">
         <h1 class="visually-hidden">${esc(AUTHOR)}</h1>
-        <p>${text || AUTHOR}</p>
+        <p>${text || AUTHOR}</p>${c.assinatura ? `
+        <p class="hand-sign">${esc(c.assinatura)}</p>` : ''}
       </section>`;
 }
+
+// nota à mão (Paluan Hand) ao lado de um trabalho: na margem em telas largas, embaixo no celular
+const NOTE_ARROW = '<svg class="note-arrow" viewBox="0 0 40 22" aria-hidden="true" focusable="false"><path d="M38 6c-8-4-20-4-30 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 6.5 7.5 12.5l7 1.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const handNote = (nota) => (nota ? `<span class="hand-note">${NOTE_ARROW}<span>${esc(nota)}</span></span>` : '');
 
 function homeNow() {
   const a = CONTENT.agora || {};
@@ -381,7 +386,7 @@ function homeWork() {
   const all = (WORK.projetos || []).filter((w) => w.titulo);
   if (!all.length) return '';
   return block('trabalhos-inicio', 'Trabalhos', `<ul class="rows">
-${all.slice(0, HOME_LIMIT).map((w) => `          <li class="row"><a href="/trabalhos#${slugify(w.titulo)}"><span class="row-title">${esc(w.titulo)}</span><span class="row-meta">${esc(w.tipo || '')}</span></a></li>`).join('\n')}
+${all.slice(0, HOME_LIMIT).map((w) => `          <li class="row${w.nota ? ' has-note' : ''}"><a href="/trabalhos#${slugify(w.titulo)}"><span class="row-title">${esc(w.titulo)}</span><span class="row-meta">${esc(w.tipo || '')}</span></a>${handNote(w.nota)}</li>`).join('\n')}
         </ul>${seeAll(all.length, '/trabalhos', 'Ver todos os trabalhos')}`);
 }
 

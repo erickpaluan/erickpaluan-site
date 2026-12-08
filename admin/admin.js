@@ -770,6 +770,7 @@
       w.trilha ||= []; w.projetos ||= [];
       $('#p-titulo').value = s.inicio.titulo || '';
       $('#p-texto').value = s.inicio.texto || '';
+      $('#p-assinatura').value = s.inicio.assinatura || '';
       $('#p-agora-data').value = s.agora.atualizado || '';
       $('#p-paluan-texto').value = s.paluan.texto || '';
       $('#p-paluan-botao').value = s.paluan.botao || '';
@@ -780,6 +781,7 @@
       reps.projetos = repeater($('#p-projetos'), w.projetos, [
         { key: 'tipo', label: 'Tipo', placeholder: 'Marca e campanhas' }, { key: 'titulo', label: 'Cliente ou projeto', placeholder: 'CEARP' },
         { key: 'texto', label: 'O que foi feito', rows: 3, placeholder: 'Site institucional e o departamento de TI montados do zero.' }, { key: 'resultado', label: 'Resultado', placeholder: 'O que mudou para o cliente.' },
+        { key: 'nota', label: 'Nota à mão no início (opcional)', placeholder: 'a Microsoft viu esse!' },
         { key: 'link', label: 'Link (opcional)', placeholder: '/blog/meu-post ou https://…' }], { collapse: { title: 'titulo', meta: 'tipo' } });
       reps.redes = repeater($('#p-redes'), s.redes, [{ key: 'nome', label: 'Nome', placeholder: 'Instagram' }, { key: 'url', label: 'Endereço', type: 'url', placeholder: 'https://' }], { cols: 'cols-2' });
       titlePreview();
@@ -789,6 +791,7 @@
       const s = state.site;
       s.inicio.titulo = val('#p-titulo').trim();
       s.inicio.texto = val('#p-texto').trim();
+      s.inicio.assinatura = val('#p-assinatura').trim();
       s.agora.atualizado = val('#p-agora-data');
       s.paluan.texto = val('#p-paluan-texto').trim();
       s.paluan.botao = val('#p-paluan-botao').trim();
@@ -796,7 +799,7 @@
       state.about = val('#p-sobre');
       return JSON.stringify([s, state.work, state.about]);
     }
-    ['#p-titulo', '#p-texto'].forEach((id) => $(id).addEventListener('input', titlePreview));
+    ['#p-titulo', '#p-texto', '#p-assinatura'].forEach((id) => $(id).addEventListener('input', titlePreview));
     $('#p-agora-add').addEventListener('click', () => reps.agora.add());
     $('#p-trilha-add').addEventListener('click', () => reps.trilha.add());
     $('#p-projetos-add').addEventListener('click', () => reps.projetos.add());
