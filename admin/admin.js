@@ -843,18 +843,26 @@
   const brand = (() => {
     let icon = null;    // { files: [...], url }
     let og = null;      // { b64, url }
-    const changed = () => !!(icon || og || $('#b-nome').value.trim() !== (state.site.nome || ''));
+    let cv = null;      // { b64, name } para enviar, ou { remove: true }
+    const CV_PATH = 'assets/curriculo.pdf';
+    const changed = () => !!(icon || og || cv || $('#b-nome').value.trim() !== (state.site.nome || ''));
     const refresh = () => {
       $('#brand-save').disabled = !changed();
       $('#b-nome-preview').textContent = $('#b-nome').value || 'Seu nome';
       $('#b-icon-tab-name').textContent = $('#b-nome').value || 'Seu nome';
       $('#b-icon').closest('.card').classList.toggle('is-changed', !!icon);
       $('#b-og').closest('.card').classList.toggle('is-changed', !!og);
+      $('#b-cv-pick').closest('.card').classList.toggle('is-changed', !!cv);
+      const hasCv = cv ? !cv.remove : !!state.site.curriculo;
+      $('#b-cv-status').textContent = cv ? (cv.remove ? 'O currículo sai do site ao salvar.' : `Novo: ${cv.name} (${Math.round(cv.size / 1024)} KB). Entra no site ao salvar.`)
+        : (state.site.curriculo ? 'Currículo no site.' : 'Nenhum currículo no site.');
+      $('#b-cv-pick').textContent = hasCv ? 'Trocar PDF' : 'Enviar PDF';
+      $('#b-cv-remove').hidden = !hasCv;
       $('#b-nome').closest('.card').classList.toggle('is-changed', $('#b-nome').value.trim() !== (state.site.nome || ''));
     };
     async function render() {
       $('#b-nome').value = state.site.nome || '';
-      icon = null; og = null;
+      icon = null; og = null; cv = null;
       refresh();
       const set = async (sel, path) => { const url = await imageUrl(path).catch(() => null); if (url) $(sel).src = url; };
       set('#b-icon', 'assets/favicon.svg');
@@ -928,17 +936,42 @@
       } catch (err) { toast(err.message, { error: true }); }
     });
 
+    $('#b-cv-pick').addEventListener('click', () => $('#b-cv-input').click());
+    $('#b-cv-input').addEventListener('change', async (e) => {
+      const file = e.target.files[0]; e.target.value = '';
+      if (!file) return;
+      try {
+        if (!(file.type === 'application/pdf' || /\.pdf$/i.test(file.name))) throw new Error('Envie um arquivo PDF.');
+        if (file.size > 10 * 1024 * 1024) throw new Error('O PDF passa de 10 MB. Exporte uma versão menor.');
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        if (String.fromCharCode(...bytes.slice(0, 4)) !== '%PDF') throw new Error('Esse arquivo não parece um PDF.');
+        cv = { b64: bytesToB64(bytes), name: file.name, size: file.size };
+        refresh();
+      } catch (err) { toast(err.message, { error: true }); }
+    });
+    $('#b-cv-remove').addEventListener('click', () => { cv = state.site.curriculo ? { remove: true } : null; refresh(); });
+
     $('#brand-save').addEventListener('click', () => busy($('#brand-save'), async () => {
       const files = [];
       const parts = [];
       if (icon) { files.push(...icon.files); parts.push('ícone'); }
       if (og) { files.push({ path: 'assets/opengraph-image.png', b64: og.b64 }); parts.push('imagem de compartilhamento'); }
+      let siteChanged = false;
       const nome = $('#b-nome').value.trim();
-      if (nome && nome !== (state.site.nome || '') && !state.legacy) {
-        state.site.nome = nome;
-        files.push({ path: 'content/site.json', text: `${JSON.stringify(state.site, null, 2)}\n` });
-        parts.push('nome');
+      if (nome && nome !== (state.site.nome || '') && !state.legacy) { state.site.nome = nome; siteChanged = true; parts.push('nome'); }
+      if (cv && !state.legacy) {
+        if (cv.remove) {
+          if (state.tree.has(CV_PATH)) files.push({ path: CV_PATH, remove: true });
+          delete state.site.curriculo;
+          parts.push('tira o currículo');
+        } else {
+          files.push({ path: CV_PATH, b64: cv.b64 });
+          state.site.curriculo = CV_PATH;
+          parts.push('currículo');
+        }
+        siteChanged = true;
       }
+      if (siteChanged) files.push({ path: 'content/site.json', text: `${JSON.stringify(state.site, null, 2)}\n` });
       if (!files.length) return;
       await commitFiles(files, `Troca ${parts.join(', ')}`);
       $('#app-brand').textContent = state.site.nome || $('#app-brand').textContent;

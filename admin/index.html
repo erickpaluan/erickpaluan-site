@@ -296,7 +296,7 @@
         <div class="panel-head">
           <div>
             <h1>Marca</h1>
-            <p class="muted">O nome no topo, o ícone da aba e a imagem de compartilhamento.</p>
+            <p class="muted">O nome no topo, o ícone da aba, a imagem de compartilhamento e o currículo.</p>
           </div>
           <button class="btn btn-primary" type="button" id="brand-save" disabled>Salvar</button>
         </div>
@@ -329,6 +329,17 @@
             <button type="button" class="btn btn-small" id="b-og-pick">Trocar imagem</button>
             <span class="field-hint">Aparece no WhatsApp, LinkedIn e afins. Fica em 1200 × 630.</span>
             <input type="file" id="b-og-input" accept="image/*" hidden>
+          </section>
+
+          <section class="card stack">
+            <h2>Currículo</h2>
+            <p id="b-cv-status" class="muted">Nenhum currículo no site.</p>
+            <div class="icon-row">
+              <button type="button" class="btn btn-small" id="b-cv-pick">Enviar PDF</button>
+              <button type="button" class="btn btn-small" id="b-cv-remove" hidden>Tirar do site</button>
+            </div>
+            <span class="field-hint">Aparece como “Currículo ↓” no início e “Baixar currículo (PDF)” na página Sobre. Só PDF, até 10 MB.</span>
+            <input type="file" id="b-cv-input" accept="application/pdf,.pdf" hidden>
           </section>
         </div>
       </section>
