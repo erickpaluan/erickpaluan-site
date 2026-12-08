@@ -112,6 +112,7 @@ const headAssets = (p) => `<link rel="icon" href="${p}assets/favicon.svg" type="
   <link rel="preload" href="${p}assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="alternate" type="application/rss+xml" title="Blog — ${AUTHOR}" href="${p}feed.xml">
   <link rel="stylesheet" href="${p}css/style.css">
+  <script src="${p}js/head.js"></script>
   <script src="${p}js/main.js" defer></script>`;
 
 const THEME_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>';
@@ -130,10 +131,10 @@ const siteHeader = (current) => `<header class="site-header">
         ${navLink('/sobre', 'Sobre', 'sobre', current)}
         ${navLink('/trabalhos', 'Trabalhos', 'trabalhos', current)}
         ${navLink('/blog', 'Blog', 'blog', current)}
-        <button class="menu-theme" type="button" hidden>${THEME_ICON}<span data-theme-label>Escuro</span></button>
+        <button class="menu-theme" type="button">${THEME_ICON}<span data-theme-label>Escuro</span></button>
       </nav>
       <button class="theme-toggle" type="button" aria-label="Alternar tema" title="Alternar tema">${THEME_ICON}</button>
-      <button class="menu-toggle" type="button" aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menu" hidden><span class="menu-icon" aria-hidden="true"></span></button>
+      <button class="menu-toggle" type="button" aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menu"><span class="menu-icon" aria-hidden="true"></span></button>
     </header>`;
 
 const socialLinks = () => [

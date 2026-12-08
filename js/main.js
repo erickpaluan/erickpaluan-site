@@ -2,12 +2,7 @@
   const root = document.documentElement;
   const button = document.querySelector('.theme-toggle');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let storedTheme = null;
-  try { storedTheme = localStorage.getItem('theme'); } catch (e) { /* sem armazenamento: fica no tema claro */ }
-
-  if (storedTheme === 'light' || storedTheme === 'dark') {
-    root.dataset.theme = storedTheme;
-  }
+  // o tema salvo já foi aplicado por head.js, antes de a página aparecer
 
   // botão de tema no topo (só ícone) e dentro do hambúrguer (com o nome do tema para onde vai)
   const labels = document.querySelectorAll('[data-theme-label]');
@@ -18,22 +13,21 @@
   };
   syncLabels();
   let turns = 0;
-  let fadeTimer;
   document.querySelectorAll('.theme-toggle, .menu-theme').forEach((control) => {
     control.addEventListener('click', () => {
-      const current = root.dataset.theme === 'dark' ? 'dark' : 'light'; // o site abre sempre no claro
-      const next = current === 'dark' ? 'light' : 'dark';
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark'; // o site abre sempre no claro
       if (!reduceMotion) {
-        // troca de tema com transição suave das cores e meia-volta no ícone
-        root.classList.add('theme-fade');
-        clearTimeout(fadeTimer);
-        fadeTimer = setTimeout(() => root.classList.remove('theme-fade'), 450);
         turns += 1;
         document.querySelectorAll('.theme-toggle svg, .menu-theme svg').forEach((icon) => { icon.style.transform = `rotate(${turns * 180}deg)`; });
       }
-      root.dataset.theme = next;
-      try { localStorage.setItem('theme', next); } catch (e) { /* ignora */ }
-      syncLabels();
+      const apply = () => {
+        root.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch (e) { /* ignora */ }
+        syncLabels();
+      };
+      // troca de tema num esmaecer só (uma "foto" da tela), em vez de animar a cor de cada elemento
+      if (!reduceMotion && document.startViewTransition) document.startViewTransition(apply);
+      else apply();
     });
   });
 
@@ -332,12 +326,10 @@
     const style = getComputedStyle(header);
     const room = header.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     const needed = textWidth(name) + COL_GAP + navWidth + COL_GAP + (toggle ? toggle.offsetWidth : 0);
-    const compact = needed > room;
+    const compact = needed + 8 > room; // folga de 8 px: o nome nunca encosta no menu nem quebra
     if (!compact) setOpen(false);
     header.classList.toggle('is-compact', compact);
   };
-  button.hidden = false;
-  nav.querySelectorAll('.menu-theme').forEach((item) => { item.hidden = false; });
   header.classList.add('has-menu');
   measure();
   fit();

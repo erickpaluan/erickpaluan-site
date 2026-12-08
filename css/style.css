@@ -131,14 +131,20 @@ p { margin: 0 0 16px; }
 .menu-toggle[aria-expanded="true"] .menu-icon { transform: rotate(45deg); }
 .menu-toggle[aria-expanded="true"] .menu-icon::before { transform: translateY(-7px) rotate(-90deg); }
 /* com JS: o menu fica ao lado do nome quando cabe; quando não cabe (e desceria para baixo do nome), vira hambúrguer */
-.site-header.has-menu { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 20px; }
-.site-header.has-menu .nav { grid-column: 2; grid-row: 1; column-gap: 32px; }
-.site-header.has-menu .theme-toggle { grid-column: 3; }
+.js .site-header { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 20px; }
+.js .site-header .nav { grid-column: 2; grid-row: 1; column-gap: 32px; }
+.js .site-header .theme-toggle { grid-column: 3; }
+/* antes do JS medir, telas estreitas já nascem com o hambúrguer (o menu não aparece e some) */
+@media (max-width: 444px) { /* mesmo ponto em que o JS troca para o hambúrguer com a fonte Inter */
+  .js .site-header:not(.has-menu) { grid-template-columns: minmax(0, 1fr) auto; }
+  .js .site-header:not(.has-menu) .nav, .js .site-header:not(.has-menu) > .theme-toggle { display: none; }
+  .js .site-header:not(.has-menu) .menu-toggle { display: inline-grid; grid-column: 2; grid-row: 1; }
+}
 /* no hambúrguer o botão de tema vai para dentro do menu, com o nome escrito */
 .menu-theme { display: none; }
 .site-header.is-compact { grid-template-columns: minmax(0, 1fr) auto; }
 .site-header.is-compact > .theme-toggle { display: none; }
-.site-header.is-compact .menu-toggle:not([hidden]) { display: inline-grid; grid-column: 2; grid-row: 1; }
+.site-header.is-compact .menu-toggle { display: inline-grid; grid-column: 2; grid-row: 1; }
 .menu-theme { border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
 .menu-theme svg { width: 22px; height: 18px; transition: transform .5s cubic-bezier(.4, 0, .2, 1); }
 /* menu hambúrguer no estilo dos menus do iOS 26: painel de vidro flutuante, cantos bem arredondados,
@@ -147,14 +153,14 @@ p { margin: 0 0 16px; }
 .site-header.is-compact .nav { position: absolute; top: calc(100% - 6px); right: max(8px, env(safe-area-inset-right, 0px)); z-index: 2; display: flex; flex-direction: column; align-items: stretch; width: min(260px, calc(100vw - 32px)); padding: 8px 0; border: 1px solid color-mix(in srgb, var(--text) 8%, transparent); border-radius: 26px; background: color-mix(in srgb, var(--background) 72%, transparent); -webkit-backdrop-filter: saturate(180%) blur(28px); backdrop-filter: saturate(180%) blur(28px); box-shadow: 0 18px 50px rgba(0, 0, 0, .16), 0 2px 8px rgba(0, 0, 0, .06); font-size: 1.0625rem; opacity: 0; visibility: hidden; transform: scale(.6); transform-origin: top right; transition: transform var(--ios-dur) var(--ios-ease), opacity .2s ease, visibility 0s linear var(--ios-dur); }
 :root[data-theme="dark"] .site-header.is-compact .nav { background: color-mix(in srgb, #2c2c2e 72%, transparent); border-color: rgba(255, 255, 255, .08); box-shadow: 0 18px 50px rgba(0, 0, 0, .5); }
 .site-header.is-compact.is-open .nav { opacity: 1; visibility: visible; transform: none; transition: transform var(--ios-dur) var(--ios-ease), opacity .15s ease, visibility 0s; }
-.site-header.is-compact .nav a, .site-header.is-compact .menu-theme:not([hidden]) { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 20px; color: var(--text); }
+.site-header.is-compact .nav a, .site-header.is-compact .menu-theme { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 20px; color: var(--text); }
 .site-header.is-compact .nav-icon { display: inline-flex; width: 22px; justify-content: center; }
-.site-header.is-compact .menu-theme:not([hidden]) { position: relative; margin-top: 9px; }
+.site-header.is-compact .menu-theme { position: relative; margin-top: 9px; }
 .site-header.is-compact .menu-theme::before { content: ""; position: absolute; top: -5px; right: 20px; left: 20px; height: 1px; background: color-mix(in srgb, var(--text) 12%, transparent); }
 .site-header.is-compact .nav a:active, .site-header.is-compact .menu-theme:active { background: color-mix(in srgb, var(--text) 7%, transparent); opacity: 1; }
 .site-header.is-compact .nav a[aria-current="page"] { color: var(--accent); }
 .brand { display: grid; text-decoration: none; line-height: 1.5; }
-.brand-name { color: var(--text); font-weight: 500; }
+.brand-name { color: var(--text); font-weight: 500; white-space: nowrap; } /* o nome nunca quebra: se não couber com o menu, entra o hambúrguer */
 .brand-role { color: var(--muted); }
 .brand { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* toque longo abre o menu do painel, não o do sistema */
 .brand-menu { position: absolute; z-index: 20; min-width: 180px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--background); box-shadow: 0 8px 24px var(--shadow); animation: brand-menu-in .15s ease-out; }
@@ -311,12 +317,15 @@ mark { background: none; color: inherit; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 #conteudo > * { animation: rise .55s cubic-bezier(.2, .7, .2, 1) both; }
+/* da segunda página em diante não há animação de entrada: a troca é um esmaecer entre as páginas */
+.is-returning #conteudo > * { animation: none; }
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
 #conteudo > :nth-child(2) { animation-delay: .06s; }
 #conteudo > :nth-child(3) { animation-delay: .12s; }
 #conteudo > :nth-child(4) { animation-delay: .18s; }
 #conteudo > :nth-child(n+5) { animation-delay: .24s; }
 .reveal { animation: pop .3s ease both; }
-.theme-fade, .theme-fade *, .theme-fade *::before, .theme-fade *::after { transition: background-color .35s ease, color .35s ease, border-color .35s ease !important; }
 .theme-toggle { transition: border-color .2s ease, background-color .2s ease, transform .15s ease; }
 .theme-toggle:active { transform: scale(.92); }
 .theme-toggle svg { transition: transform .5s cubic-bezier(.4, 0, .2, 1); }
