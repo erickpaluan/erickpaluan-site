@@ -56,7 +56,7 @@
   const homeIntro = (site) => {
     const c = site.inicio || {};
     const text = [c.titulo, c.texto].filter(Boolean).map((t) => esc(t.trim())).join(' ');
-    return `<section class="intro"><p>${text || 'Escreva a apresentação.'}</p><p class="intro-links"><a href="https://www.frompaluan.com.br" target="_blank" rel="noopener">${esc((site.paluan || {}).botao || 'Conhecer a Paluan')} ↗</a>${site.email ? `<span aria-hidden="true"> · </span><a href="mailto:${esc(site.email)}">Fale comigo</a>` : ''}</p>${c.assinatura ? `<p class="hand-sign">${esc(c.assinatura)}</p>` : ''}</section>`;
+    return `<section class="intro"><p>${text || 'Escreva a apresentação.'}</p>${c.assinatura ? `<p class="hand-sign${c.letra === 'lc' ? ' hand--lc' : ''}">${esc(c.assinatura)}</p>` : ''}<p class="intro-links"><a href="https://www.frompaluan.com.br" target="_blank" rel="noopener">${esc((site.paluan || {}).botao || 'Conhecer a Paluan')} ↗</a>${site.email ? `<span aria-hidden="true"> · </span><a href="mailto:${esc(site.email)}">Fale comigo</a>` : ''}</p></section>`;
   };
   const homeNow = (site) => {
     const a = site.agora || {};
@@ -67,11 +67,12 @@
 ${items.map((i) => `<li class="row row--label"><span class="row-label">${esc(i.rotulo)}</span><span class="row-text">${esc(i.texto)}</span></li>`).join('\n')}
         </ul>${when ? `<p class="block-note">Atualizado em <time>${fmtLong(when)}</time>.</p>` : ''}`);
   };
-  const homeWork = (work) => {
+  const homeWork = (work, site = {}) => {
+    const hand = (site.inicio || {}).letra === 'lc' ? ' hand--lc' : '';
     const all = (work.projetos || []).filter((w) => w.titulo);
     if (!all.length) return '';
     return block('trabalhos-inicio', 'Trabalhos', `<ul class="rows">
-${all.slice(0, HOME_LIMIT).map((w) => `<li class="row${w.nota ? ' has-note' : ''}"><a href="/trabalhos#${slugify(w.titulo)}"><span class="row-title">${esc(w.titulo)}</span><span class="row-meta">${esc(w.tipo)}</span></a>${w.nota ? `<span class="hand-note">${NOTE_ARROW}<span>${esc(w.nota)}</span></span>` : ''}</li>`).join('\n')}
+${all.slice(0, HOME_LIMIT).map((w) => `<li class="row${w.nota ? ' has-note' : ''}"><a href="/trabalhos#${slugify(w.titulo)}"><span class="row-title">${esc(w.titulo)}</span><span class="row-meta">${esc(w.tipo)}</span></a>${w.nota ? `<span class="hand-note${hand}">${NOTE_ARROW}<span>${esc(w.nota)}</span></span>` : ''}</li>`).join('\n')}
         </ul>${seeAll(all.length, '/trabalhos', 'Ver todos os trabalhos')}`);
   };
   const homeLatest = (posts) => {
@@ -192,7 +193,7 @@ ${posts.length ? groups.map((g) => `<section class="block month-group"><h2 class
 
     return {
       toPost,
-      home: ({ site, work, posts }, opts) => show('home', (main) => ['intro', homeIntro(site), 'now', homeNow(site), 'work-home', homeWork(work), 'latest', homeLatest(posts), 'paluan', paluanBlock(site), 'more', homeMore(site)]
+      home: ({ site, work, posts }, opts) => show('home', (main) => ['intro', homeIntro(site), 'now', homeNow(site), 'work-home', homeWork(work, site), 'latest', homeLatest(posts), 'paluan', paluanBlock(site), 'more', homeMore(site)]
         .reduce((h, v, i, a) => (i % 2 ? h : inject(h, v, a[i + 1])), main), opts),
       sobre: ({ site, work, about }, opts) => show('sobre', (main) => inject(main, 'about', aboutBody(about, work, site)), opts),
       trabalhos: ({ site, work }, opts) => show('trabalhos', (main) => inject(inject(main, 'work', workList(work)), 'paluan', paluanBlock(site)), opts),

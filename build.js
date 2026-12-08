@@ -126,12 +126,7 @@ const siteHeader = (current) => `<header class="site-header">
         ${navLink('/blog', 'Blog', 'blog', current)}
       </nav>
       <button class="theme-toggle" type="button" aria-label="Alternar tema" title="Alternar tema">${THEME_ICON}</button>
-    </header>
-    <nav class="float-nav" aria-label="Menu flutuante" inert>
-      ${navLink('/sobre', 'Sobre', 'sobre', current)}
-      ${navLink('/trabalhos', 'Trabalhos', 'trabalhos', current)}
-      ${navLink('/blog', 'Blog', 'blog', current)}
-    </nav>`;
+    </header>`;
 
 const socialLinks = () => [
   ...(CONTENT.email ? [`<a href="mailto:${esc(CONTENT.email)}">E-mail</a>`] : []),
@@ -367,8 +362,8 @@ function homeIntro() {
   const text = [c.titulo, c.texto].filter(Boolean).map((t) => esc(t.trim())).join(' ');
   return `<section class="intro">
         <h1 class="visually-hidden">${esc(AUTHOR)}</h1>
-        <p>${text || AUTHOR}</p>${introLinks()}${c.assinatura ? `
-        <p class="hand-sign">${esc(c.assinatura)}</p>` : ''}
+        <p>${text || AUTHOR}</p>${c.assinatura ? `
+        <p class="hand-sign${handClass()}">${esc(c.assinatura)}</p>` : ''}${introLinks()}
       </section>`;
 }
 
@@ -384,7 +379,9 @@ function introLinks() {
 
 // nota à mão (Paluan Hand) ao lado de um trabalho: na margem em telas largas, embaixo no celular
 const NOTE_ARROW = '<svg class="note-arrow" viewBox="0 0 40 22" aria-hidden="true" focusable="false"><path d="M38 6c-8-4-20-4-30 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 6.5 7.5 12.5l7 1.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const handNote = (nota) => (nota ? `<span class="hand-note">${NOTE_ARROW}<span>${esc(nota)}</span></span>` : '');
+// letra à mão escolhida no painel: SC (versaletes, padrão) ou LC (minúsculas)
+const handClass = () => ((CONTENT.inicio || {}).letra === 'lc' ? ' hand--lc' : '');
+const handNote = (nota) => (nota ? `<span class="hand-note${handClass()}">${NOTE_ARROW}<span>${esc(nota)}</span></span>` : '');
 
 function homeNow() {
   const a = CONTENT.agora || {};
