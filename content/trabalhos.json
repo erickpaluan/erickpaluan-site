@@ -1,10 +1,30 @@
 {
   "trilha": [
-    { "quando": "Hoje", "onde": "Paluan", "o_que": "fundador. Processos, marca e presença para pequenos negócios." },
-    { "quando": "10+ anos", "onde": "Gráfica de grande porte", "o_que": "design system usado todo dia pela equipe de criação." },
-    { "quando": "", "onde": "CEARP", "o_que": "site institucional e departamento de TI criados do zero." },
-    { "quando": "", "onde": "MADIL Carreiras", "o_que": "liderança de design, marca e campanhas." },
-    { "quando": "2016", "onde": "Microsoft", "o_que": "conceito de UX para o Windows 10 Mobile reconhecido." }
+    {
+      "quando": "Hoje",
+      "onde": "Paluan",
+      "o_que": "fundador. Processos, marca e presença para pequenos negócios."
+    },
+    {
+      "quando": "10+ anos",
+      "onde": "Gráfica de grande porte",
+      "o_que": "design system usado todo dia pela equipe de criação."
+    },
+    {
+      "quando": "",
+      "onde": "CEARP",
+      "o_que": "site institucional e departamento de TI criados do zero."
+    },
+    {
+      "quando": "",
+      "onde": "MADIL Carreiras",
+      "o_que": "liderança de design, marca e campanhas."
+    },
+    {
+      "quando": "2016",
+      "onde": "Microsoft",
+      "o_que": "conceito de UX para o Windows 10 Mobile reconhecido."
+    }
   ],
   "projetos": [
     {
@@ -23,7 +43,7 @@
     },
     {
       "tipo": "Design system",
-      "titulo": "Gráfica de grande porte",
+      "titulo": "DTP",
       "texto": "Um sistema de modelos e regras para a equipe de criação parar de recomeçar cada arte do zero.",
       "resultado": "Em uso diário há mais de dez anos.",
       "nota": "dez anos em uso, todo dia",
