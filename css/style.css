@@ -25,6 +25,7 @@
 :root {
   --ios-dur: .35s; /* duração padrão das animações do iOS */
   --ios-ease: cubic-bezier(.32, .72, 0, 1); /* curva de aceleração das animações do sistema no iOS */
+  --page-dur: .14s; /* troca de página: mesmo tempo do menu fechando */
   color-scheme: light;
   --background: #fff;
   --surface: #f5f5f7;
@@ -150,9 +151,9 @@ p { margin: 0 0 16px; }
 /* menu hambúrguer no estilo dos menus do iOS 26: painel de vidro flutuante, cantos bem arredondados,
    ícone + nome em cada item, e abre "crescendo" a partir do botão */
 .nav-icon { display: none; }
-.site-header.is-compact .nav { position: absolute; top: calc(100% - 6px); right: max(8px, env(safe-area-inset-right, 0px)); z-index: 2; display: flex; flex-direction: column; align-items: stretch; width: min(260px, calc(100vw - 32px)); padding: 8px 0; border: 1px solid color-mix(in srgb, var(--text) 8%, transparent); border-radius: 26px; background: color-mix(in srgb, var(--background) 78%, transparent); -webkit-backdrop-filter: saturate(180%) blur(28px); backdrop-filter: saturate(180%) blur(28px); box-shadow: 0 18px 50px rgba(0, 0, 0, .16), 0 2px 8px rgba(0, 0, 0, .06); font-size: 1.0625rem; opacity: 0; visibility: hidden; transform: scale(.6); transform-origin: top right; transition: transform var(--ios-dur) var(--ios-ease), opacity .14s ease, visibility 0s linear var(--ios-dur); }
+.site-header.is-compact .nav { position: absolute; top: calc(100% - 6px); right: max(8px, env(safe-area-inset-right, 0px)); z-index: 2; display: flex; flex-direction: column; align-items: stretch; width: min(260px, calc(100vw - 32px)); padding: 8px 0; border: 1px solid color-mix(in srgb, var(--text) 8%, transparent); border-radius: 26px; background: color-mix(in srgb, var(--background) 78%, transparent); -webkit-backdrop-filter: saturate(180%) blur(28px); backdrop-filter: saturate(180%) blur(28px); box-shadow: 0 18px 50px rgba(0, 0, 0, .16), 0 2px 8px rgba(0, 0, 0, .06); font-size: 1.0625rem; opacity: 0; visibility: hidden; transform: scale(.6); transform-origin: top right; transition: transform var(--ios-dur) var(--ios-ease), opacity .14s ease, visibility 0s linear var(--ios-dur), background-color .3s ease; }
 :root[data-theme="dark"] .site-header.is-compact .nav { background: color-mix(in srgb, #2c2c2e 78%, transparent); border-color: rgba(255, 255, 255, .08); box-shadow: 0 18px 50px rgba(0, 0, 0, .5); }
-.site-header.is-compact.is-open .nav { opacity: 1; visibility: visible; transform: none; transition: transform var(--ios-dur) var(--ios-ease), opacity .15s ease, visibility 0s; }
+.site-header.is-compact.is-open .nav { opacity: 1; visibility: visible; transform: none; transition: transform var(--ios-dur) var(--ios-ease), opacity .15s ease, visibility 0s, background-color .3s ease; }
 .site-header.is-compact .nav a, .site-header.is-compact .menu-theme { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 20px; color: var(--text); }
 .site-header.is-compact .nav-icon { display: inline-flex; width: 22px; justify-content: center; }
 .site-header.is-compact .menu-theme { position: relative; margin-top: 9px; }
@@ -319,6 +320,7 @@ mark { background: none; color: inherit; }
 #conteudo > * { animation: rise .55s cubic-bezier(.2, .7, .2, 1) both; }
 /* da segunda página em diante não há animação de entrada: a troca é um esmaecer entre as páginas */
 .is-returning #conteudo > * { animation: none; }
+.is-returning-simples #conteudo > * { animation: vt-in var(--page-dur) var(--ios-ease) both; animation-delay: 0s !important; }
 @view-transition { navigation: auto; }
 /* na troca de página o cabeçalho fica parado; o conteúdo antigo some rápido e o novo aparece em seguida (sem textos sobrepostos) */
 /* os nomes vão nos itens do cabeçalho, não nele inteiro: um nome no cabeçalho cortaria o desfoque do menu de vidro */
@@ -331,10 +333,13 @@ mark { background: none; color: inherit; }
 ::view-transition-old(cab-nome), ::view-transition-old(cab-menu), ::view-transition-old(cab-tema), ::view-transition-old(cab-hamburguer) { display: none; }
 ::view-transition-new(cab-nome), ::view-transition-new(cab-menu), ::view-transition-new(cab-tema), ::view-transition-new(cab-hamburguer) { animation: none; }
 /* a página que sai sobe um pouco e some; a nova sobe do mesmo jeito e aparece, no tempo do iOS */
-::view-transition-old(root) { animation: vt-out .1s cubic-bezier(.4, 0, 1, 1) both; }
-::view-transition-new(root) { animation: vt-in .25s var(--ios-ease) .08s both; }
+::view-transition-old(root) { animation: vt-out .07s cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: vt-in var(--page-dur) var(--ios-ease) .04s both; }
 /* na troca de tema nada se mexe: a tela inteira esmaece do tema antigo para o novo, no tempo do iOS (o ícone do botão segue girando ao vivo) */
 html.vt-tema::view-transition-group(*) { animation: none; }
+/* durante a troca de tema o navegador não desenha o desfoque; o vidro fica quase opaco e volta ao normal suavemente */
+html.vt-tema .site-header.is-compact .nav { background-color: var(--background); }
+:root[data-theme="dark"].vt-tema .site-header.is-compact .nav { background-color: #2c2c2e; }
 html.vt-tema::view-transition-old(*) { display: block; animation: vt-fade-out .22s ease both; }
 html.vt-tema::view-transition-new(*) { animation: vt-fade-in .22s ease both; }
 html.vt-tema::view-transition-old(cab-tema) { display: none; }

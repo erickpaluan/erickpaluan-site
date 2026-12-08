@@ -10,7 +10,9 @@
     if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
   } catch (e) { /* sem armazenamento: fica no tema claro */ }
   try {
-    if (sessionStorage.getItem('visitou')) root.classList.add('is-returning');
+    // com troca de página animada pelo navegador (Chrome, Edge, Safari), a entrada fica por conta dela;
+    // sem ela (ex.: Firefox), o conteúdo entra com uma subida curta, no mesmo tempo
+    if (sessionStorage.getItem('visitou')) root.classList.add('onpagereveal' in window ? 'is-returning' : 'is-returning-simples');
     else sessionStorage.setItem('visitou', '1');
   } catch (e) { /* ignora */ }
 })();
