@@ -345,9 +345,18 @@
   if (document.fonts) document.fonts.ready.then(() => { measure(); fit(); });
   new ResizeObserver(fit).observe(header);
   button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
-  // ao tocar num item, o menu fecha na hora (sem animação), para não aparecer na troca de página
   const closeNow = () => { quiet(); setOpen(false); };
-  nav.addEventListener('click', (event) => { if (event.target.closest('a')) closeNow(); });
+  // ao tocar num item, o menu se recolhe (como no iOS) e só então a página troca
+  const CLOSE_MS = 220;
+  nav.addEventListener('click', (event) => {
+    const link = event.target.closest('a');
+    if (!link) return;
+    const plain = event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && !link.target && !link.hasAttribute('download');
+    if (!header.classList.contains('is-open') || !plain || matchMedia('(prefers-reduced-motion: reduce)').matches) { closeNow(); return; }
+    event.preventDefault();
+    setOpen(false);
+    setTimeout(() => { location.href = link.href; }, CLOSE_MS);
+  });
   addEventListener('pageswap', closeNow); // antes de o navegador tirar a "foto" da página que sai
   addEventListener('pageshow', (event) => { if (event.persisted) closeNow(); }); // voltar pelo histórico
   document.addEventListener('keydown', (event) => {
