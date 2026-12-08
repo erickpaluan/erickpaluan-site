@@ -4,11 +4,11 @@ Site estático em HTML, CSS e JavaScript nativos. O **blog é gerado a partir de
 
 ## Painel (/admin)
 
-O jeito mais fácil de mexer no site: abra **/admin** (ex.: `dev.erickpaluan.com.br/admin`) no computador ou no celular.
+O jeito mais fácil de mexer no site: abra **/admin** (`erickpaluan.com.br/admin`) no computador ou no celular. Atalhos: código Konami (↑ ↑ ↓ ↓ ← → ← → B A) no computador, ou botão direito / tocar e segurar no nome do topo.
 
-- **Posts**: escreva notas curtas e textos, com prévia, imagens (cole, arraste ou escolha), capa, tags e rascunho.
+- **Blog**: escreva notas curtas e textos, com prévia, imagens (cole, arraste ou escolha), capa, tags e rascunho.
 - **Páginas**: textos do início (com o trecho de marca-texto), "Agora", chamada da Paluan, sobre, "Por onde passei", trabalhos, e-mail e redes.
-- **Foto e marca**: foto de perfil (recorta e reduz sozinho), nome no topo, ícone da aba (gera todos os tamanhos e o `.ico`) e imagem de compartilhamento.
+- **Marca**: nome no topo, ícone da aba (gera todos os tamanhos e o `.ico`) e imagem de compartilhamento.
 - **Publicação**: o que mudou e se já foi gerado.
 
 O painel não tem servidor: ele grava direto no GitHub, com uma **chave de acesso** que vale só para este repositório. Para criar a chave (uma vez):
@@ -18,7 +18,7 @@ O painel não tem servidor: ele grava direto no GitHub, com uma **chave de acess
 3. *Permissions*: **Contents: Read and write** e **Actions: Read-only**.
 4. Cole a chave na tela de entrada do painel. Ela fica só naquele navegador. Se perder o aparelho, revogue a chave no GitHub.
 
-No topo do painel você escolhe a versão que está editando: `dev` (dev.erickpaluan.com.br) ou `main` (o site no ar).
+A versão editada vem do endereço: `erickpaluan.com.br/admin` edita o site no ar (`main`); `dev.erickpaluan.com.br/admin` e as prévias da Vercel editam a `dev`.
 
 Cada "Salvar" vira um commit com `[painel]` no começo. O GitHub Actions (`.github/workflows/gerar-site.yml`) roda o `build.js` e grava as páginas geradas; a Vercel publica esse commit. Leva um ou dois minutos.
 
@@ -90,7 +90,7 @@ Gerada pelo `build.js` (`404.html`) e usada pela Vercel em qualquer endereço qu
 
 Na Vercel, **não configure comando de build nem diretório de saída**: o HTML já vai pronto no repositório.
 
-O `vercel.json` tem um `ignoreCommand` que pula o deploy dos commits `[painel]` que mexem em `posts/` ou `content/`, porque logo em seguida o GitHub Actions grava as páginas geradas e esse é o commit que vale publicar. Commits do painel que só trocam imagens (foto, ícone) são publicados direto.
+O `vercel.json` tem um `ignoreCommand` que pula o deploy dos commits `[painel]` que mexem em `posts/` ou `content/`, porque logo em seguida o GitHub Actions grava as páginas geradas e esse é o commit que vale publicar. Commits do painel que só trocam imagens (ícone, imagem de compartilhamento) são publicados direto.
 
 Em `dev.erickpaluan.com.br` todas as páginas saem com `X-Robots-Tag: noindex`, para o Google não indexar a versão em construção. O `/admin` também nunca é indexado.
 
