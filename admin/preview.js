@@ -56,7 +56,7 @@
   const homeIntro = (site) => {
     const c = site.inicio || {};
     const text = [c.titulo, c.texto].filter(Boolean).map((t) => esc(t.trim())).join(' ');
-    return `<section class="intro"><p>${text || 'Escreva a apresentação.'}</p>${c.assinatura ? `<p class="hand-sign${c.letra === 'lc' ? ' hand--lc' : ''}">${esc(c.assinatura)}</p>` : ''}<p class="intro-links"><a href="https://www.frompaluan.com.br" target="_blank" rel="noopener">${esc((site.paluan || {}).botao || 'Conhecer a Paluan')} ↗</a>${site.email ? `<span aria-hidden="true"> · </span><a href="mailto:${esc(site.email)}">Fale comigo</a>` : ''}</p></section>`;
+    return `<section class="intro"><p>${text || 'Escreva a apresentação.'}</p>${c.assinatura ? `<p class="hand-sign${c.letra === 'lc' ? ' hand--lc' : ''}">${esc(c.assinatura)}</p>` : ''}<p class="intro-links"><a href="https://www.frompaluan.com.br" target="_blank" rel="noopener">${esc((site.paluan || {}).botao || 'Conhecer a Paluan')} ↗</a>${site.email ? `<span aria-hidden="true"> · </span><a href="mailto:${esc(site.email)}">Fale comigo</a>` : ''}${site.curriculo ? '<span aria-hidden="true"> · </span><a href="#">Currículo ↓</a>' : ''}</p></section>`;
   };
   const homeNow = (site) => {
     const a = site.agora || {};
@@ -93,7 +93,7 @@ ${all.slice(0, HOME_LIMIT).map((w) => `<li class="row${w.nota ? ' has-note' : ''
     const links = socialLinks(site);
     return `<div class="prose">${md(about)}</div>${trail.length ? block('trilha', 'Por onde passei', `<ul class="rows rows--plain">
 ${trail.map((t) => `<li class="row row--detail"><span class="row-head"><span class="row-title">${esc(t.onde)}</span><span class="row-meta">${esc(t.quando)}</span></span>${t.o_que ? `<span class="row-desc">${esc(t.o_que)}</span>` : ''}</li>`).join('\n')}
-          </ul>`) : ''}${links.length ? block('contato', 'Contato', `<p class="links-line">${links.join('<span aria-hidden="true"> · </span>')}</p>`) : ''}`;
+          </ul>${site.curriculo ? '<p class="links-line cv-line"><a href="#">Baixar currículo (PDF) ↓</a></p>' : ''}`) : ''}${links.length ? block('contato', 'Contato', `<p class="links-line">${links.join('<span aria-hidden="true"> · </span>')}</p>`) : ''}`;
   };
   const workList = (work) => `<ul class="rows rows--plain work-list">
 ${(work.projetos || []).filter((w) => w.titulo).map((w) => {

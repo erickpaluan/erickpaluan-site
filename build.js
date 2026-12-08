@@ -377,10 +377,14 @@ function homeIntro() {
 }
 
 // próximo passo logo na apresentação: Paluan e contato, como links de texto
+// currículo em PDF (enviado pelo painel, aba Marca); sem arquivo, o link não aparece
+const cvLink = (label) => (CONTENT.curriculo ? `<a href="/${esc(CONTENT.curriculo)}" download="Curriculo-${esc(AUTHOR.replace(/\s+/g, '-'))}.pdf" type="application/pdf">${label} ↓</a>` : '');
+
 function introLinks() {
   const links = [
     `<a href="${PALUAN}" target="_blank" rel="noopener">${esc((CONTENT.paluan || {}).botao || 'Conhecer a Paluan')} ↗</a>`,
     ...(CONTENT.email ? [`<a href="mailto:${esc(CONTENT.email)}">Fale comigo</a>`] : []),
+    ...(cvLink() ? [cvLink('Currículo')] : []),
   ];
   return `
         <p class="intro-links">${links.join('<span aria-hidden="true"> · </span>')}</p>`;
@@ -429,7 +433,8 @@ ${marked.parse(ABOUT_MD)}
         </div>${trail.length ? `
         ${block('trilha', 'Por onde passei', `<ul class="rows rows--plain">
 ${trail.map((t) => `            <li class="row row--detail"><span class="row-head"><span class="row-title">${esc(t.onde)}</span><span class="row-meta">${esc(t.quando || '')}</span></span>${t.o_que ? `<span class="row-desc">${esc(t.o_que)}</span>` : ''}</li>`).join('\n')}
-          </ul>`)}` : ''}${socialLinks().length ? `
+          </ul>${cvLink() ? `
+          <p class="links-line cv-line">${cvLink('Baixar currículo (PDF)')}</p>` : ''}`)}` : ''}${socialLinks().length ? `
         ${block('contato', 'Contato', `<p class="links-line">${socialLinks().join('<span aria-hidden="true"> · </span>')}</p>`)}` : ''}`;
 }
 
