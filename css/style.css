@@ -123,7 +123,7 @@ p { margin: 0 0 16px; }
 .site-header .theme-toggle { grid-column: 2; grid-row: 1; margin-right: -12px; }
 /* celular: menu hambúrguer (sem JS o botão fica escondido e o menu aparece inteiro) */
 .menu-toggle { display: none; place-items: center; width: 44px; height: 44px; margin-right: -12px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.menu-icon, .menu-icon::before { display: block; width: 18px; height: 1.5px; border-radius: 1px; background: currentColor; transition: transform .25s ease; }
+.menu-icon, .menu-icon::before { display: block; width: 18px; height: 1.5px; border-radius: 1px; background: currentColor; transition: transform .45s cubic-bezier(.32, .72, 0, 1); }
 .menu-icon { position: relative; transform: translateY(-3.5px); }
 .menu-icon::before { content: ""; position: absolute; left: 0; top: 7px; }
 .menu-toggle[aria-expanded="true"] .menu-icon { transform: rotate(45deg); }
@@ -139,13 +139,19 @@ p { margin: 0 0 16px; }
 .site-header.is-compact .menu-toggle:not([hidden]) { display: inline-grid; grid-column: 2; grid-row: 1; }
 .site-header.is-compact .menu-theme:not([hidden]) { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; text-align: left; cursor: pointer; }
 .menu-theme svg { width: 18px; height: 18px; transition: transform .5s cubic-bezier(.4, 0, .2, 1); }
-.site-header.is-compact .nav { display: none; grid-column: 1 / -1; grid-row: 2; flex-direction: column; align-items: stretch; padding: 8px 0 16px; font-size: 1.25rem; }
+/* abre e fecha deslizando (altura, transparência e itens em sequência), no ritmo das animações do iOS */
+.site-header.is-compact { transition: background-color .45s cubic-bezier(.32, .72, 0, 1); }
+.site-header.is-compact .nav { display: flex; grid-column: 1 / -1; grid-row: 2; flex-direction: column; align-items: stretch; max-height: 0; padding: 0; overflow: hidden; font-size: 1.25rem; opacity: 0; visibility: hidden; transition: max-height .45s cubic-bezier(.32, .72, 0, 1), padding .45s cubic-bezier(.32, .72, 0, 1), opacity .3s ease, visibility 0s linear .45s; }
+.site-header.is-compact .nav > * { opacity: 0; transform: translateY(-8px); transition: opacity .25s ease, transform .45s cubic-bezier(.32, .72, 0, 1); }
+.site-header.is-compact.is-open .nav { max-height: 340px; padding: 8px 0 16px; opacity: 1; visibility: visible; transition: max-height .5s cubic-bezier(.32, .72, 0, 1), padding .5s cubic-bezier(.32, .72, 0, 1), opacity .2s ease, visibility 0s; }
+.site-header.is-compact.is-open .nav > * { opacity: 1; transform: none; transition: opacity .35s ease, transform .5s cubic-bezier(.32, .72, 0, 1); }
+.site-header.is-compact.is-open .nav > :nth-child(2) { transition-delay: .04s; }
+.site-header.is-compact.is-open .nav > :nth-child(3) { transition-delay: .08s; }
+.site-header.is-compact.is-open .nav > :nth-child(4) { transition-delay: .12s; }
 .site-header.is-compact .nav a { min-height: 52px; color: var(--text); }
 .site-header.is-compact .nav a[aria-current="page"] { color: var(--accent); }
 .site-header.is-compact.is-open { background: var(--background); }
 .site-header.is-compact.is-open::before, .site-header.is-compact.is-open::after { opacity: 1; }
-.site-header.is-compact.is-open .nav { display: flex; animation: menu-in .2s ease-out; }
-@keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } }
 .brand { display: grid; text-decoration: none; line-height: 1.5; }
 .brand-name { color: var(--text); font-weight: 500; }
 .brand-role { color: var(--muted); }
