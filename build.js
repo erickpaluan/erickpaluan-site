@@ -197,9 +197,10 @@ ${body}
 
 const tagList = (tags) => (tags.length ? `<ul class="tags" aria-label="Tags">${tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '');
 
-const postCta = `<aside class="post-cta">
-          <p>Escrito por ${AUTHOR}. Se você tem um negócio pequeno travado por processo, organização ou presença, é isso que eu resolvo com a <a href="${PALUAN}" target="_blank" rel="noopener">Paluan</a>.</p>
-        </aside>`;
+// fim dos textos: um convite para conversar (as notas curtas terminam sem nada)
+const postCta = CONTENT.email ? `<aside class="post-cta">
+          <p>Obrigado por ler. Se quiser comentar, é só <a href="mailto:${esc(CONTENT.email)}">me mandar um e-mail</a>.</p>
+        </aside>` : '';
 
 function postPage(p) {
   const head = p.isNote
@@ -214,7 +215,7 @@ function postPage(p) {
         <div class="article-body">
 ${p.html}
         </div>
-        ${postCta}
+        ${p.isNote ? '' : postCta}
       </article>`;
   return layout({ title: `${p.title} — ${AUTHOR}`, description: p.description, path: `/blog/${p.slug}`, type: 'article', noindex: p.draft, ogImage: p.image ? `${SITE}/assets/blog/${p.slug}-og.jpg` : undefined, body });
 }

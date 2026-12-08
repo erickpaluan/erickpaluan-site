@@ -196,7 +196,7 @@ mark { background: none; color: inherit; }
 .article-body table { display: block; max-width: 100%; margin: 0 0 20px; overflow-x: auto; border-collapse: collapse; font-size: .92rem; }
 .article-body th, .article-body td { padding: 8px 12px; border: 1px solid var(--border); text-align: left; }
 .article-body th { background: var(--surface); }
-.post-cta { margin-top: var(--gap); }
+.post-cta { margin-top: var(--gap); padding-top: 24px; border-top: 1px solid var(--border); }
 .post-cta p { margin: 0; color: var(--muted); }
 
 /* rodapé */
