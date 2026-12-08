@@ -71,7 +71,7 @@
 
 * { box-sizing: border-box; }
 html { min-width: 320px; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
-body { margin: 0; background: var(--background); color: var(--text); font: 16px/1.65 var(--font); -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--background); color: var(--text); font: 16px/1.65 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 img { max-width: 100%; }
 a { color: inherit; text-decoration-thickness: .07em; text-underline-offset: .22em; }
 button { color: inherit; font: inherit; }
@@ -109,10 +109,40 @@ p { margin: 0 0 16px; }
 /* fixo no topo ao rolar, com fundo da página e uma linha fina embaixo depois que a página rola */
 .site-header { position: sticky; top: 0; z-index: 12; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: 2px; margin: -12px 0 48px; padding: max(12px, env(safe-area-inset-top, 0px)) 0 4px; background: var(--background); box-shadow: 0 1px 0 transparent; transition: box-shadow .2s ease; }
 .site-header.is-stuck { box-shadow: 0 1px 0 var(--border); }
+/* ao rolar, o fundo do cabeçalho ocupa a largura toda, fica levemente transparente e desfoca o que passa por baixo */
+.site-header { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); padding-left: calc(50vw - 50%); padding-right: calc(50vw - 50%); }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .site-header { transition: box-shadow .2s ease, background-color .2s ease; }
+  .site-header.is-stuck { background: color-mix(in srgb, var(--background) 85%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+}
 /* celular e telas menores: só o nome; o cargo aparece a partir do tablet */
 .site-header .brand-role { display: none; }
 .site-header .brand { grid-column: 1; grid-row: 1; }
 .site-header .theme-toggle { grid-column: 2; grid-row: 1; margin-right: -12px; }
+/* celular: menu hambúrguer (sem JS o botão fica escondido e o menu aparece inteiro) */
+.menu-toggle { display: none; place-items: center; width: 44px; height: 44px; margin-right: -12px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.menu-icon, .menu-icon::before { display: block; width: 18px; height: 1.5px; border-radius: 1px; background: currentColor; transition: transform .25s ease; }
+.menu-icon { position: relative; transform: translateY(-3.5px); }
+.menu-icon::before { content: ""; position: absolute; left: 0; top: 7px; }
+.menu-toggle[aria-expanded="true"] .menu-icon { transform: rotate(45deg); }
+.menu-toggle[aria-expanded="true"] .menu-icon::before { transform: translateY(-7px) rotate(-90deg); }
+/* com JS: o menu fica ao lado do nome quando cabe; quando não cabe (e desceria para baixo do nome), vira hambúrguer */
+.site-header.has-menu { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 20px; }
+.site-header.has-menu .nav { grid-column: 2; grid-row: 1; column-gap: 32px; }
+.site-header.has-menu .theme-toggle { grid-column: 3; }
+/* no hambúrguer o botão de tema vai para dentro do menu, com o nome escrito */
+.menu-theme { display: none; }
+.site-header.is-compact { grid-template-columns: minmax(0, 1fr) auto; }
+.site-header.is-compact > .theme-toggle { display: none; }
+.site-header.is-compact .menu-toggle:not([hidden]) { display: inline-grid; grid-column: 2; grid-row: 1; }
+.site-header.is-compact .menu-theme:not([hidden]) { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; text-align: left; cursor: pointer; }
+.menu-theme svg { width: 18px; height: 18px; transition: transform .5s cubic-bezier(.4, 0, .2, 1); }
+.site-header.is-compact .nav { display: none; grid-column: 1 / -1; grid-row: 2; flex-direction: column; align-items: stretch; padding: 8px 0 16px; font-size: 1.25rem; }
+.site-header.is-compact .nav a { min-height: 52px; color: var(--text); }
+.site-header.is-compact .nav a[aria-current="page"] { color: var(--accent); }
+.site-header.is-compact.is-open { background: var(--background); box-shadow: 0 1px 0 var(--border); }
+.site-header.is-compact.is-open .nav { display: flex; animation: menu-in .2s ease-out; }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } }
 .brand { display: grid; text-decoration: none; line-height: 1.5; }
 .brand-name { color: var(--text); font-weight: 500; }
 .brand-role { color: var(--muted); }
@@ -291,10 +321,13 @@ h2:hover > .anchor, h3:hover > .anchor, .anchor:focus-visible { opacity: 1; }
 @media (min-width: 561px) {
   .site-shell { padding: clamp(32px, 6vw, 64px) 24px 48px; }
   /* telas maiores: nome à esquerda; menu e tema à direita, numa linha só e com mais respiro */
-  .site-header { grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; column-gap: 20px; margin: -16px 0 var(--gap); padding: 16px 0 12px; }
+  /* nome e cargo na mesma linha, alinhados com o menu */
+  .site-header { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 20px; margin-top: -16px; margin-bottom: var(--gap); padding-top: 12px; padding-bottom: 8px; }
+  /* se faltar espaço, o cargo quebra para uma segunda linha escondida: fica só o nome */
+  .site-header .brand { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; height: 1.5em; overflow: hidden; }
   .site-header .brand-role { display: inline-block; }
-  .nav { grid-column: 2; grid-row: 1; column-gap: 32px; margin-top: -10px; }
-  .site-header .theme-toggle { grid-column: 3; margin-top: -10px; }
+  .nav { grid-column: 2; grid-row: 1; column-gap: 32px; }
+  .site-header .theme-toggle { grid-column: 3; }
   .row > a, .row--label { grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: baseline; }
   .row--label { grid-template-columns: 120px minmax(0, 1fr); column-gap: 16px; }
   .row-label { font-size: 1rem; }

@@ -120,12 +120,14 @@ const THEME_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden=
 const navLink = (href, label, key, current) => `<a href="${href}"${current === key ? ' aria-current="page"' : ''}>${label}</a>`;
 const siteHeader = (current) => `<header class="site-header">
       <a class="brand" href="/" aria-label="${AUTHOR} — início"><span class="brand-name">${AUTHOR}</span><span class="brand-role">${esc(CONTENT.cargo || 'Designer')}</span></a>
-      <nav class="nav" aria-label="Navegação principal">
+      <nav class="nav" id="menu-principal" aria-label="Navegação principal">
         ${navLink('/sobre', 'Sobre', 'sobre', current)}
         ${navLink('/trabalhos', 'Trabalhos', 'trabalhos', current)}
         ${navLink('/blog', 'Blog', 'blog', current)}
+        <button class="menu-theme" type="button" hidden>${THEME_ICON}<span data-theme-label>Escuro</span></button>
       </nav>
       <button class="theme-toggle" type="button" aria-label="Alternar tema" title="Alternar tema">${THEME_ICON}</button>
+      <button class="menu-toggle" type="button" aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menu" hidden><span class="menu-icon" aria-hidden="true"></span></button>
     </header>`;
 
 const socialLinks = () => [

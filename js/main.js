@@ -9,10 +9,18 @@
     root.dataset.theme = storedTheme;
   }
 
-  if (button) {
-    let turns = 0;
-    let fadeTimer;
-    button.addEventListener('click', () => {
+  // botão de tema no topo (só ícone) e dentro do hambúrguer (com o nome do tema para onde vai)
+  const labels = document.querySelectorAll('[data-theme-label]');
+  const syncLabels = () => {
+    const dark = root.dataset.theme === 'dark';
+    labels.forEach((label) => { label.textContent = dark ? 'Claro' : 'Escuro'; });
+    if (button) button.setAttribute('aria-label', dark ? 'Ativar tema claro' : 'Ativar tema escuro');
+  };
+  syncLabels();
+  let turns = 0;
+  let fadeTimer;
+  document.querySelectorAll('.theme-toggle, .menu-theme').forEach((control) => {
+    control.addEventListener('click', () => {
       const current = root.dataset.theme === 'dark' ? 'dark' : 'light'; // o site abre sempre no claro
       const next = current === 'dark' ? 'light' : 'dark';
       if (!reduceMotion) {
@@ -20,14 +28,14 @@
         root.classList.add('theme-fade');
         clearTimeout(fadeTimer);
         fadeTimer = setTimeout(() => root.classList.remove('theme-fade'), 450);
-        const icon = button.querySelector('svg');
-        if (icon) icon.style.transform = `rotate(${++turns * 180}deg)`;
+        turns += 1;
+        document.querySelectorAll('.theme-toggle svg, .menu-theme svg').forEach((icon) => { icon.style.transform = `rotate(${turns * 180}deg)`; });
       }
       root.dataset.theme = next;
       try { localStorage.setItem('theme', next); } catch (e) { /* ignora */ }
-      button.setAttribute('aria-label', next === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro');
+      syncLabels();
     });
-  }
+  });
 
   document.querySelectorAll('[data-year]').forEach((element) => {
     element.textContent = String(new Date().getFullYear());
@@ -274,4 +282,54 @@
   const update = () => header.classList.toggle('is-stuck', scrollY > 4);
   update();
   addEventListener('scroll', update, { passive: true });
+})();
+
+// Menu hambúrguer: aparece quando o menu não cabe ao lado do nome (em vez de descer para baixo dele).
+// Fecha com Esc, ao tocar num link ou fora do menu, e quando volta a caber
+(() => {
+  const header = document.querySelector('.site-header');
+  const button = header && header.querySelector('.menu-toggle');
+  const nav = header && header.querySelector('.nav');
+  const name = header && header.querySelector('.brand-name');
+  const toggle = header && header.querySelector('.theme-toggle');
+  if (!button || !nav || !name) return;
+  const links = [...nav.querySelectorAll('a')];
+  const NAV_GAP = 32;
+  const COL_GAP = 20;
+  let navWidth = 0;
+  // largura do texto do nome (o elemento em si pode esticar até a coluna inteira)
+  const textWidth = (el) => { const range = document.createRange(); range.selectNodeContents(el); return Math.ceil(range.getBoundingClientRect().width); };
+  // largura dos itens do menu no tamanho normal (medida antes de o menu virar lista grande)
+  const measure = () => {
+    const wasCompact = header.classList.contains('is-compact');
+    header.classList.remove('is-compact');
+    navWidth = links.reduce((sum, link) => sum + link.scrollWidth, 0) + NAV_GAP * (links.length - 1);
+    header.classList.toggle('is-compact', wasCompact);
+  };
+  const setOpen = (open) => {
+    header.classList.toggle('is-open', open);
+    button.setAttribute('aria-expanded', String(open));
+    button.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+  };
+  const fit = () => {
+    const style = getComputedStyle(header);
+    const room = header.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const needed = textWidth(name) + COL_GAP + navWidth + COL_GAP + (toggle ? toggle.offsetWidth : 0);
+    const compact = needed > room;
+    if (!compact) setOpen(false);
+    header.classList.toggle('is-compact', compact);
+  };
+  button.hidden = false;
+  nav.querySelectorAll('.menu-theme').forEach((item) => { item.hidden = false; });
+  header.classList.add('has-menu');
+  measure();
+  fit();
+  if (document.fonts) document.fonts.ready.then(() => { measure(); fit(); });
+  new ResizeObserver(fit).observe(header);
+  button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+  nav.addEventListener('click', (event) => { if (event.target.closest('a')) setOpen(false); });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && header.classList.contains('is-open')) { setOpen(false); button.focus(); }
+  });
+  document.addEventListener('click', (event) => { if (!header.contains(event.target)) setOpen(false); });
 })();

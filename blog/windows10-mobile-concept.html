@@ -29,12 +29,14 @@
   <div class="site-shell">
     <header class="site-header">
       <a class="brand" href="/" aria-label="Erick Paluan — início"><span class="brand-name">Erick Paluan</span><span class="brand-role">Designer</span></a>
-      <nav class="nav" aria-label="Navegação principal">
+      <nav class="nav" id="menu-principal" aria-label="Navegação principal">
         <a href="/sobre">Sobre</a>
         <a href="/trabalhos">Trabalhos</a>
         <a href="/blog">Blog</a>
+        <button class="menu-theme" type="button" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg><span data-theme-label>Escuro</span></button>
       </nav>
       <button class="theme-toggle" type="button" aria-label="Alternar tema" title="Alternar tema"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+      <button class="menu-toggle" type="button" aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menu" hidden><span class="menu-icon" aria-hidden="true"></span></button>
     </header>
     <main id="conteudo">
       <article class="article">
