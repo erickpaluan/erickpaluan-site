@@ -1,4 +1,18 @@
 @font-face {
+  font-family: "Paluan Hand SC";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/paluan-hand-sc-bold.woff2") format("woff2"); /* Paluan Hand SC Bold, fonte do Erick (versão oficial 1.100) */
+}
+@font-face {
+  font-family: "Paluan Hand LC";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/paluan-hand-lc-bold.woff2") format("woff2"); /* Paluan Hand LC Bold (versão oficial 1.100) */
+}
+@font-face {
   font-family: "Inter";
   font-style: normal;
   font-weight: 100 900;
@@ -9,6 +23,9 @@
 /* Site pessoal: só tons neutros (sem as cores da Paluan, para não confundir as marcas).
    Abre sempre no tema claro; o escuro é escolha do botão. */
 :root {
+  --ios-dur: .35s; /* duração padrão das animações do iOS */
+  --ios-ease: cubic-bezier(.32, .72, 0, 1); /* curva de aceleração das animações do sistema no iOS */
+  --page-dur: .14s; /* troca de página: mesmo tempo do menu fechando */
   color-scheme: light;
   --background: #fff;
   --surface: #f5f5f7;
@@ -57,7 +74,7 @@
 
 * { box-sizing: border-box; }
 html { min-width: 320px; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
-body { margin: 0; background: var(--background); color: var(--text); font: 16px/1.65 var(--font); -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--background); color: var(--text); font: 16px/1.65 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 img { max-width: 100%; }
 a { color: inherit; text-decoration-thickness: .07em; text-underline-offset: .22em; }
 button { color: inherit; font: inherit; }
@@ -65,22 +82,23 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline
 p { margin: 0 0 16px; }
 [hidden] { display: none !important; }
 
-/* links dentro do texto: traço embaixo em repouso; no hover o traço some e o link ganha fundo azul com texto claro */
+/* links dentro do texto: pretos e sublinhados; no hover só a cor muda para o azul de destaque (sem fundo) */
 .intro p a, .block p a, .page-head p a, .prose a, .article-body a, .work-result a, .links-line a {
+  color: var(--text);
   text-decoration: underline;
-  text-decoration-color: var(--accent);
+  text-decoration-color: currentColor;
   text-decoration-thickness: 1px;
   text-underline-offset: .25em;
-  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
+  transition: color .15s ease;
 }
-.intro p a:focus-visible, .block p a:focus-visible, .page-head p a:focus-visible, .prose a:focus-visible, .article-body a:focus-visible:focus-visible, .work-result a:focus-visible, .links-line a:focus-visible,
+.intro p a:focus-visible, .block p a:focus-visible, .page-head p a:focus-visible, .prose a:focus-visible, .article-body a:focus-visible, .work-result a:focus-visible, .links-line a:focus-visible,
 .site-shell a[href^="https://www.frompaluan.com.br"]:focus-visible, .site-shell a[href^="https://frompaluan.com.br"]:focus-visible {
-  outline: none; color: var(--on-accent); text-decoration: none; background: var(--accent); box-shadow: 0 0 0 2px var(--accent);
+  outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; color: var(--accent);
 }
 @media (hover: hover) {
-  .intro p a:hover, .block p a:hover, .page-head p a:hover, .prose a:hover, .article-body a:hover:hover, .work-result a:hover, .links-line a:hover,
+  .intro p a:hover, .block p a:hover, .page-head p a:hover, .prose a:hover, .article-body a:hover, .work-result a:hover, .links-line a:hover,
   .site-shell a[href^="https://www.frompaluan.com.br"]:hover, .site-shell a[href^="https://frompaluan.com.br"]:hover {
-    opacity: 1; color: var(--on-accent); text-decoration: none; background: var(--accent); box-shadow: 0 0 0 2px var(--accent);
+    opacity: 1; color: var(--accent);
   }
 }
 
@@ -90,9 +108,58 @@ p { margin: 0 0 16px; }
 
 /* topo: nome e cargo à esquerda, menu discreto à direita */
 /* celular: nome e menu na mesma linha (em telas bem estreitas o menu desce) */
-.site-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; column-gap: 16px; margin-bottom: 48px; }
+/* celular: nome e botão de tema na primeira linha, menu inteiro na segunda, com espaço para o dedo */
+/* fixo no topo ao rolar, com fundo da página e uma linha fina embaixo depois que a página rola */
+.site-header { position: sticky; top: 0; z-index: 12; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: 2px; margin: -12px 0 48px; padding: max(12px, env(safe-area-inset-top, 0px)) 0 4px; background: var(--background); box-shadow: 0 1px 0 transparent; transition: box-shadow .2s ease; }
+/* ao rolar: efeito de borda do iOS 27 (borda "dura"). Uma barra de vidro fosco quase opaca,
+   com limite reto e uma linha fina embaixo; some quando a página volta ao topo */
+.site-header { margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); padding-left: calc(50vw - 50%); padding-right: calc(50vw - 50%); }
+.site-header.is-stuck { background: transparent; box-shadow: none; }
+.site-header::before { content: ""; position: absolute; z-index: -1; top: 0; right: 0; bottom: -8px; left: 0; border-bottom: 1px solid color-mix(in srgb, var(--text) 10%, transparent); background: color-mix(in srgb, var(--background) 82%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); opacity: 0; transition: opacity var(--ios-dur) var(--ios-ease); pointer-events: none; }
+:root[data-theme="dark"] .site-header::before { border-bottom-color: rgba(255, 255, 255, .1); }
+.site-header.is-stuck::before { opacity: 1; }
+/* celular e telas menores: só o nome; o cargo aparece a partir do tablet */
+.site-header .brand-role { display: none; }
+.site-header .brand { grid-column: 1; grid-row: 1; }
+.site-header .theme-toggle { grid-column: 2; grid-row: 1; margin-right: -12px; }
+/* celular: menu hambúrguer (sem JS o botão fica escondido e o menu aparece inteiro) */
+.menu-toggle { display: none; place-items: center; width: 44px; height: 44px; margin-right: -12px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.menu-icon, .menu-icon::before { display: block; width: 18px; height: 1.5px; border-radius: 1px; background: currentColor; transition: transform var(--ios-dur) var(--ios-ease); }
+.menu-icon { position: relative; transform: translateY(-3.5px); }
+.menu-icon::before { content: ""; position: absolute; left: 0; top: 7px; }
+.menu-toggle[aria-expanded="true"] .menu-icon { transform: rotate(45deg); }
+.menu-toggle[aria-expanded="true"] .menu-icon::before { transform: translateY(-7px) rotate(-90deg); }
+/* com JS: o menu fica ao lado do nome quando cabe; quando não cabe (e desceria para baixo do nome), vira hambúrguer */
+.js .site-header { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 20px; }
+.js .site-header .nav { grid-column: 2; grid-row: 1; column-gap: 32px; }
+.js .site-header .theme-toggle { grid-column: 3; }
+/* antes do JS medir, telas estreitas já nascem com o hambúrguer (o menu não aparece e some) */
+@media (max-width: 444px) { /* mesmo ponto em que o JS troca para o hambúrguer com a fonte Inter */
+  .js .site-header:not(.has-menu) { grid-template-columns: minmax(0, 1fr) auto; }
+  .js .site-header:not(.has-menu) .nav, .js .site-header:not(.has-menu) > .theme-toggle { display: none; }
+  .js .site-header:not(.has-menu) .menu-toggle { display: inline-grid; grid-column: 2; grid-row: 1; }
+}
+/* no hambúrguer o botão de tema vai para dentro do menu, com o nome escrito */
+.menu-theme { display: none; }
+.site-header.is-compact { grid-template-columns: minmax(0, 1fr) auto; }
+.site-header.is-compact > .theme-toggle { display: none; }
+.site-header.is-compact .menu-toggle { display: inline-grid; grid-column: 2; grid-row: 1; }
+.menu-theme { border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.menu-theme svg { width: 22px; height: 18px; transition: transform .5s cubic-bezier(.4, 0, .2, 1); }
+/* menu hambúrguer no estilo dos menus do iOS 26: painel de vidro flutuante, cantos bem arredondados,
+   ícone + nome em cada item, e abre "crescendo" a partir do botão */
+.nav-icon { display: none; }
+.site-header.is-compact .nav { position: absolute; top: calc(100% - 6px); right: max(8px, env(safe-area-inset-right, 0px)); z-index: 2; display: flex; flex-direction: column; align-items: stretch; width: min(260px, calc(100vw - 32px)); padding: 8px 0; border: 1px solid color-mix(in srgb, var(--text) 8%, transparent); border-radius: 26px; background: var(--background); box-shadow: 0 18px 50px rgba(0, 0, 0, .16), 0 2px 8px rgba(0, 0, 0, .06); font-size: 1.0625rem; opacity: 0; visibility: hidden; transform: scale(.6); transform-origin: top right; transition: transform var(--ios-dur) var(--ios-ease), opacity .14s ease, visibility 0s linear var(--ios-dur); }
+:root[data-theme="dark"] .site-header.is-compact .nav { background: #2c2c2e; border-color: rgba(255, 255, 255, .08); box-shadow: 0 18px 50px rgba(0, 0, 0, .5); }
+.site-header.is-compact.is-open .nav { opacity: 1; visibility: visible; transform: none; transition: transform var(--ios-dur) var(--ios-ease), opacity .15s ease, visibility 0s; }
+.site-header.is-compact .nav a, .site-header.is-compact .menu-theme { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 20px; color: var(--text); }
+.site-header.is-compact .nav-icon { display: inline-flex; width: 22px; justify-content: center; }
+.site-header.is-compact .menu-theme { position: relative; margin-top: 9px; }
+.site-header.is-compact .menu-theme::before { content: ""; position: absolute; top: -5px; right: 20px; left: 20px; height: 1px; background: color-mix(in srgb, var(--text) 12%, transparent); }
+.site-header.is-compact .nav a:active, .site-header.is-compact .menu-theme:active { background: color-mix(in srgb, var(--text) 7%, transparent); opacity: 1; }
+.site-header.is-compact .nav a[aria-current="page"] { color: var(--accent); }
 .brand { display: grid; text-decoration: none; line-height: 1.5; }
-.brand-name { color: var(--text); font-weight: 500; }
+.brand-name { color: var(--text); font-weight: 500; white-space: nowrap; } /* o nome nunca quebra: se não couber com o menu, entra o hambúrguer */
 .brand-role { color: var(--muted); }
 .brand { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* toque longo abre o menu do painel, não o do sistema */
 .brand-menu { position: absolute; z-index: 20; min-width: 180px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--background); box-shadow: 0 8px 24px var(--shadow); animation: brand-menu-in .15s ease-out; }
@@ -101,9 +168,12 @@ p { margin: 0 0 16px; }
 @keyframes brand-menu-in { from { opacity: 0; transform: translateY(-4px); } }
 .brand-role { display: inline-block; }
 .role-swap { animation: role-swap .3s ease-out; }
+/* o cargo fica invisível (guardando o lugar) e só aparece com o mouse parado no nome, ou com o foco do teclado */
+.site-header .brand-role { opacity: 0; transform: translateX(-6px); transition: opacity var(--ios-dur) var(--ios-ease), transform var(--ios-dur) var(--ios-ease); }
+.site-header .brand.is-revealed .brand-role, .site-header .brand:focus-visible .brand-role { opacity: 1; transform: none; }
 @keyframes role-swap { from { opacity: 0; transform: translateY(5px); } }
 @media (prefers-reduced-motion: reduce) { .brand-menu { animation: none; } }
-.nav { display: flex; align-items: center; gap: 14px; margin: -10px -8px 0 0; color: var(--nav-idle); }
+.nav { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; column-gap: 28px; margin: 0; color: var(--nav-idle); }
 /* área de toque de 44 px sem mudar o desenho */
 .nav a { position: relative; display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .nav a[aria-current="page"] { color: var(--accent); font-weight: 500; }
@@ -137,6 +207,21 @@ mark { background: none; color: inherit; }
 .row-meta { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .row-desc { color: var(--muted); }
 .badge { color: var(--muted); }
+
+/* toque à mão (Paluan Hand): assinatura no fim da apresentação e notas ao lado de alguns trabalhos */
+.hand-sign, .hand-note { color: var(--accent); font-family: "Paluan Hand SC", var(--font); font-weight: 700; }
+/* versão LC (minúsculas), escolhida no painel */
+.hand--lc { font-family: "Paluan Hand LC", var(--font); }
+.intro p.hand-sign { display: inline-block; margin: 14px 0 0; color: var(--accent); font-size: 1.9rem; line-height: 1; transform: rotate(-3deg); transform-origin: left; }
+.has-note { position: relative; }
+/* celular: a nota fica embaixo do item */
+.hand-note { display: flex; align-items: center; gap: 6px; margin: -6px 0 10px; font-size: 1.3rem; line-height: 1; transform: rotate(-1.5deg); transform-origin: left; pointer-events: none; }
+.note-arrow { width: 26px; height: 14px; flex: none; transform: scaleY(-1) rotate(-20deg); }
+/* telas largas: a nota vai para a margem direita, com a seta apontando para o item */
+@media (min-width: 1040px) {
+  .hand-note { position: absolute; top: 50%; left: calc(100% + 20px); margin: 0; white-space: nowrap; transform: translateY(-50%) rotate(-3deg); }
+  .note-arrow { width: 34px; height: 18px; transform: none; }
+}
 /* "Agora": rótulo à esquerda, texto ao lado */
 .row--label { column-gap: 16px; }
 .row-label { color: var(--muted); font-size: .9rem; }
@@ -147,6 +232,8 @@ mark { background: none; color: inherit; }
 /* início */
 .intro h1 { margin-bottom: 16px; }
 .intro p { margin: 0; color: var(--text); }
+.intro p.intro-links { margin-top: 18px; color: var(--muted); }
+.intro-links a { color: var(--text); }
 
 /* páginas internas */
 .page-head { margin-bottom: 8px; }
@@ -207,6 +294,7 @@ mark { background: none; color: inherit; }
 .to-top.is-visible { opacity: 1; pointer-events: auto; transform: none; }
 .to-top svg { display: block; }
 
+
 /* links para a Paluan (e só eles): marca-texto amarelo, como na marca dela */
 .site-shell a[href^="https://www.frompaluan.com.br"], .site-shell a[href^="https://frompaluan.com.br"] { color: var(--text); text-decoration: none; background: linear-gradient(transparent 58%, var(--paluan-mark) 58%, var(--paluan-mark) 92%, transparent 92%); transition: background-color .2s ease; }
 
@@ -228,12 +316,29 @@ mark { background: none; color: inherit; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 #conteudo > * { animation: rise .55s cubic-bezier(.2, .7, .2, 1) both; }
+/* da segunda página em diante a entrada é curta e no tempo do menu (funciona em qualquer navegador) */
+.is-returning #conteudo > * { animation: vt-in var(--page-dur) var(--ios-ease) both; animation-delay: 0s !important; }
+/* ao clicar num link do site, o conteúdo sobe um pouco e some antes de a próxima página abrir (js/main.js) */
+#conteudo { transition: opacity var(--page-dur) cubic-bezier(.4, 0, 1, 1), transform var(--page-dur) cubic-bezier(.4, 0, 1, 1); }
+.is-leaving #conteudo { opacity: 0; transform: translateY(-10px); }
+/* o botão de tema fica fora do esmaecer da troca de tema, para o ícone seguir girando */
+.site-header > .theme-toggle { view-transition-name: cab-tema; }
+/* na troca de tema nada se mexe: a tela inteira esmaece do tema antigo para o novo, no tempo do iOS (o ícone do botão segue girando ao vivo) */
+html.vt-tema::view-transition-group(*) { animation: none; }
+html.vt-tema::view-transition-old(*) { display: block; animation: vt-fade-out .22s ease both; }
+html.vt-tema::view-transition-new(*) { animation: vt-fade-in .22s ease both; }
+html.vt-tema::view-transition-old(cab-tema) { display: none; }
+html.vt-tema::view-transition-new(cab-tema) { animation: none; }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(16px); } }
+/* fechar o menu sem animação (ao trocar de página), para ele não aparecer na transição */
+.site-header.is-instant, .site-header.is-instant *, .site-header.is-instant *::before, .site-header.is-instant *::after { transition: none !important; }
 #conteudo > :nth-child(2) { animation-delay: .06s; }
 #conteudo > :nth-child(3) { animation-delay: .12s; }
 #conteudo > :nth-child(4) { animation-delay: .18s; }
 #conteudo > :nth-child(n+5) { animation-delay: .24s; }
 .reveal { animation: pop .3s ease both; }
-.theme-fade, .theme-fade *, .theme-fade *::before, .theme-fade *::after { transition: background-color .35s ease, color .35s ease, border-color .35s ease !important; }
 .theme-toggle { transition: border-color .2s ease, background-color .2s ease, transform .15s ease; }
 .theme-toggle:active { transform: scale(.92); }
 .theme-toggle svg { transition: transform .5s cubic-bezier(.4, 0, .2, 1); }
@@ -250,8 +355,14 @@ h2:hover > .anchor, h3:hover > .anchor, .anchor:focus-visible { opacity: 1; }
 /* ---------- telas maiores (o celular é a base, acima) ---------- */
 @media (min-width: 561px) {
   .site-shell { padding: clamp(32px, 6vw, 64px) 24px 48px; }
-  .site-header { column-gap: 20px; margin-bottom: var(--gap); }
-  .nav { gap: 18px; margin-right: 0; }
+  /* telas maiores: nome à esquerda; menu e tema à direita, numa linha só e com mais respiro */
+  /* nome e cargo na mesma linha, alinhados com o menu */
+  .site-header { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 20px; margin-top: -16px; margin-bottom: var(--gap); padding-top: 12px; padding-bottom: 8px; }
+  /* se faltar espaço, o cargo quebra para uma segunda linha escondida: fica só o nome */
+  .site-header .brand { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; height: 1.5em; overflow: hidden; }
+  .site-header .brand-role { display: inline-block; }
+  .nav { grid-column: 2; grid-row: 1; column-gap: 32px; }
+  .site-header .theme-toggle { grid-column: 3; }
   .row > a, .row--label { grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: baseline; }
   .row--label { grid-template-columns: 120px minmax(0, 1fr); column-gap: 16px; }
   .row-label { font-size: 1rem; }

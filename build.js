@@ -112,20 +112,29 @@ const headAssets = (p) => `<link rel="icon" href="${p}assets/favicon.svg" type="
   <link rel="preload" href="${p}assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="alternate" type="application/rss+xml" title="Blog — ${AUTHOR}" href="${p}feed.xml">
   <link rel="stylesheet" href="${p}css/style.css">
+  <script src="${p}js/head.js"></script>
   <script src="${p}js/main.js" defer></script>`;
 
 const THEME_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>';
 
 // current: 'sobre' | 'trabalhos' | 'blog' | null
-const navLink = (href, label, key, current) => `<a href="${href}"${current === key ? ' aria-current="page"' : ''}>${label}</a>`;
+const NAV_ICONS = {
+  sobre: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg>',
+  trabalhos: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="7" width="17" height="12.5" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/></svg>',
+  blog: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 6h14M5 10.5h14M5 15h9M5 19.5h6"/></svg>',
+};
+// o ícone só aparece no menu hambúrguer
+const navLink = (href, label, key, current) => `<a href="${href}"${current === key ? ' aria-current="page"' : ''}><span class="nav-icon">${NAV_ICONS[key]}</span>${label}</a>`;
 const siteHeader = (current) => `<header class="site-header">
       <a class="brand" href="/" aria-label="${AUTHOR} — início"><span class="brand-name">${AUTHOR}</span><span class="brand-role">${esc(CONTENT.cargo || 'Designer')}</span></a>
-      <nav class="nav" aria-label="Navegação principal">
+      <nav class="nav" id="menu-principal" aria-label="Navegação principal">
         ${navLink('/sobre', 'Sobre', 'sobre', current)}
         ${navLink('/trabalhos', 'Trabalhos', 'trabalhos', current)}
         ${navLink('/blog', 'Blog', 'blog', current)}
-        <button class="theme-toggle" type="button" aria-label="Alternar tema" title="Alternar tema">${THEME_ICON}</button>
+        <button class="menu-theme" type="button">${THEME_ICON}<span data-theme-label>Escuro</span></button>
       </nav>
+      <button class="theme-toggle" type="button" aria-label="Alternar tema" title="Alternar tema">${THEME_ICON}</button>
+      <button class="menu-toggle" type="button" aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menu"><span class="menu-icon" aria-hidden="true"></span></button>
     </header>`;
 
 const socialLinks = () => [
@@ -362,9 +371,30 @@ function homeIntro() {
   const text = [c.titulo, c.texto].filter(Boolean).map((t) => esc(t.trim())).join(' ');
   return `<section class="intro">
         <h1 class="visually-hidden">${esc(AUTHOR)}</h1>
-        <p>${text || AUTHOR}</p>
+        <p>${text || AUTHOR}</p>${c.assinatura ? `
+        <p class="hand-sign${handClass()}">${esc(c.assinatura)}</p>` : ''}${introLinks()}
       </section>`;
 }
+
+// próximo passo logo na apresentação: Paluan e contato, como links de texto
+// currículo em PDF (enviado pelo painel, aba Marca); sem arquivo, o link não aparece
+const cvLink = (label) => (CONTENT.curriculo ? `<a href="/${esc(CONTENT.curriculo)}" download="Curriculo-${esc(AUTHOR.replace(/\s+/g, '-'))}.pdf" type="application/pdf">${label} ↓</a>` : '');
+
+function introLinks() {
+  const links = [
+    `<a href="${PALUAN}" target="_blank" rel="noopener">${esc((CONTENT.paluan || {}).botao || 'Conhecer a Paluan')} ↗</a>`,
+    ...(CONTENT.email ? [`<a href="mailto:${esc(CONTENT.email)}">Fale comigo</a>`] : []),
+    ...(cvLink() ? [cvLink('Currículo')] : []),
+  ];
+  return `
+        <p class="intro-links">${links.join('<span aria-hidden="true"> · </span>')}</p>`;
+}
+
+// nota à mão (Paluan Hand) ao lado de um trabalho: na margem em telas largas, embaixo no celular
+const NOTE_ARROW = '<svg class="note-arrow" viewBox="0 0 40 22" aria-hidden="true" focusable="false"><path d="M38 6c-8-4-20-4-30 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 6.5 7.5 12.5l7 1.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// letra à mão escolhida no painel: SC (versaletes, padrão) ou LC (minúsculas)
+const handClass = () => ((CONTENT.inicio || {}).letra === 'lc' ? ' hand--lc' : '');
+const handNote = (nota) => (nota ? `<span class="hand-note${handClass()}">${NOTE_ARROW}<span>${esc(nota)}</span></span>` : '');
 
 function homeNow() {
   const a = CONTENT.agora || {};
@@ -381,7 +411,7 @@ function homeWork() {
   const all = (WORK.projetos || []).filter((w) => w.titulo);
   if (!all.length) return '';
   return block('trabalhos-inicio', 'Trabalhos', `<ul class="rows">
-${all.slice(0, HOME_LIMIT).map((w) => `          <li class="row"><a href="/trabalhos#${slugify(w.titulo)}"><span class="row-title">${esc(w.titulo)}</span><span class="row-meta">${esc(w.tipo || '')}</span></a></li>`).join('\n')}
+${all.slice(0, HOME_LIMIT).map((w) => `          <li class="row${w.nota ? ' has-note' : ''}"><a href="/trabalhos#${slugify(w.titulo)}"><span class="row-title">${esc(w.titulo)}</span><span class="row-meta">${esc(w.tipo || '')}</span></a>${handNote(w.nota)}</li>`).join('\n')}
         </ul>${seeAll(all.length, '/trabalhos', 'Ver todos os trabalhos')}`);
 }
 
@@ -403,7 +433,8 @@ ${marked.parse(ABOUT_MD)}
         </div>${trail.length ? `
         ${block('trilha', 'Por onde passei', `<ul class="rows rows--plain">
 ${trail.map((t) => `            <li class="row row--detail"><span class="row-head"><span class="row-title">${esc(t.onde)}</span><span class="row-meta">${esc(t.quando || '')}</span></span>${t.o_que ? `<span class="row-desc">${esc(t.o_que)}</span>` : ''}</li>`).join('\n')}
-          </ul>`)}` : ''}${socialLinks().length ? `
+          </ul>${cvLink() ? `
+          <p class="links-line cv-line">${cvLink('Baixar currículo (PDF)')}</p>` : ''}`)}` : ''}${socialLinks().length ? `
         ${block('contato', 'Contato', `<p class="links-line">${socialLinks().join('<span aria-hidden="true"> · </span>')}</p>`)}` : ''}`;
 }
 

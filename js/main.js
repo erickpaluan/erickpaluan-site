@@ -2,32 +2,37 @@
   const root = document.documentElement;
   const button = document.querySelector('.theme-toggle');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let storedTheme = null;
-  try { storedTheme = localStorage.getItem('theme'); } catch (e) { /* sem armazenamento: fica no tema claro */ }
+  // o tema salvo já foi aplicado por head.js, antes de a página aparecer
 
-  if (storedTheme === 'light' || storedTheme === 'dark') {
-    root.dataset.theme = storedTheme;
-  }
-
-  if (button) {
-    let turns = 0;
-    let fadeTimer;
-    button.addEventListener('click', () => {
-      const current = root.dataset.theme === 'dark' ? 'dark' : 'light'; // o site abre sempre no claro
-      const next = current === 'dark' ? 'light' : 'dark';
+  // botão de tema no topo (só ícone) e dentro do hambúrguer (com o nome do tema para onde vai)
+  const labels = document.querySelectorAll('[data-theme-label]');
+  const syncLabels = () => {
+    const dark = root.dataset.theme === 'dark';
+    labels.forEach((label) => { label.textContent = dark ? 'Claro' : 'Escuro'; });
+    if (button) button.setAttribute('aria-label', dark ? 'Ativar tema claro' : 'Ativar tema escuro');
+  };
+  syncLabels();
+  let turns = 0;
+  document.querySelectorAll('.theme-toggle, .menu-theme').forEach((control) => {
+    control.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark'; // o site abre sempre no claro
       if (!reduceMotion) {
-        // troca de tema com transição suave das cores e meia-volta no ícone
-        root.classList.add('theme-fade');
-        clearTimeout(fadeTimer);
-        fadeTimer = setTimeout(() => root.classList.remove('theme-fade'), 450);
-        const icon = button.querySelector('svg');
-        if (icon) icon.style.transform = `rotate(${++turns * 180}deg)`;
+        turns += 1;
+        document.querySelectorAll('.theme-toggle svg, .menu-theme svg').forEach((icon) => { icon.style.transform = `rotate(${turns * 180}deg)`; });
       }
-      root.dataset.theme = next;
-      try { localStorage.setItem('theme', next); } catch (e) { /* ignora */ }
-      button.setAttribute('aria-label', next === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro');
+      const apply = () => {
+        root.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch (e) { /* ignora */ }
+        syncLabels();
+      };
+      // troca de tema num esmaecer só (uma "foto" da tela), em vez de animar a cor de cada elemento
+      // a classe vt-tema separa esse esmaecer da troca de página (que sobe e desce o conteúdo)
+      if (!reduceMotion && document.startViewTransition) {
+        root.classList.add('vt-tema');
+        document.startViewTransition(apply).finished.finally(() => root.classList.remove('vt-tema'));
+      } else apply();
     });
-  }
+  });
 
   document.querySelectorAll('[data-year]').forEach((element) => {
     element.textContent = String(new Date().getFullYear());
@@ -241,28 +246,146 @@
   brand.addEventListener('click', (event) => { if (opened) { event.preventDefault(); opened = false; } });
 })();
 
-// Segredinho: com o mouse em cima do nome, "Designer" vai trocando; ao sair, volta.
-// Só onde há mouse e sem "reduzir movimento". Leitor de tela usa o aria-label do link e não percebe a troca.
+// Segredinho: "Designer" fica invisível. Com o mouse parado em cima do nome, ele aparece e vai trocando
+// (Dev, Analista, Gamer); ao sair, some de novo. Leitor de tela usa o aria-label do link e não percebe a troca.
 (() => {
   const role = document.querySelector('.brand-role');
-  if (!role || !matchMedia('(hover: hover)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!role || !matchMedia('(hover: hover)').matches) return;
   const brand = role.closest('.brand');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const original = role.textContent;
   const words = [original, 'Dev', 'Analista', 'Gamer'];
+  const REST = 450; // quanto tempo o mouse precisa ficar parado
   let i = 0;
-  let timer = null;
+  let restTimer = null;
+  let cycle = null;
   const show = (text) => {
     role.classList.remove('role-swap');
     void role.offsetWidth;
     role.textContent = text;
     role.classList.add('role-swap');
   };
-  brand.addEventListener('mouseenter', () => {
-    clearInterval(timer);
-    timer = setInterval(() => { i = (i + 1) % words.length; show(words[i]); }, 750);
-  });
+  const reveal = () => {
+    brand.classList.add('is-revealed');
+    if (reduceMotion) return;
+    clearInterval(cycle);
+    cycle = setInterval(() => { i = (i + 1) % words.length; show(words[i]); }, 900);
+  };
+  const waitForRest = () => {
+    if (brand.classList.contains('is-revealed')) return;
+    clearTimeout(restTimer);
+    restTimer = setTimeout(reveal, REST);
+  };
+  brand.addEventListener('mouseenter', waitForRest);
+  brand.addEventListener('mousemove', waitForRest);
   brand.addEventListener('mouseleave', () => {
-    clearInterval(timer);
-    if (i !== 0) { i = 0; show(original); }
+    clearTimeout(restTimer);
+    clearInterval(cycle);
+    brand.classList.remove('is-revealed');
+    i = 0;
+    setTimeout(() => { if (!brand.classList.contains('is-revealed')) { role.classList.remove('role-swap'); role.textContent = original; } }, 300);
   });
+})();
+
+// Cabeçalho fixo: linha fina embaixo só depois que a página rola
+(() => {
+  const header = document.querySelector('.site-header');
+  if (!header) return;
+  const update = () => header.classList.toggle('is-stuck', scrollY > 4);
+  update();
+  addEventListener('scroll', update, { passive: true });
+})();
+
+// Menu hambúrguer: aparece quando o menu não cabe ao lado do nome (em vez de descer para baixo dele).
+// Fecha com Esc, ao tocar num link ou fora do menu, e quando volta a caber
+(() => {
+  const header = document.querySelector('.site-header');
+  const button = header && header.querySelector('.menu-toggle');
+  const nav = header && header.querySelector('.nav');
+  const name = header && header.querySelector('.brand-name');
+  const toggle = header && header.querySelector('.theme-toggle');
+  if (!button || !nav || !name) return;
+  const links = [...nav.querySelectorAll('a')];
+  const NAV_GAP = 32;
+  const COL_GAP = 20;
+  let navWidth = 0;
+  // largura do texto do nome (o elemento em si pode esticar até a coluna inteira)
+  const textWidth = (el) => { const range = document.createRange(); range.selectNodeContents(el); return Math.ceil(range.getBoundingClientRect().width); };
+  // largura dos itens do menu no tamanho normal (medida antes de o menu virar lista grande)
+  // sem animação enquanto mede e arruma o cabeçalho (senão o menu "abre e fecha" sozinho ao carregar)
+  const quiet = () => {
+    header.classList.add('is-instant');
+    requestAnimationFrame(() => requestAnimationFrame(() => header.classList.remove('is-instant')));
+  };
+  const measure = () => {
+    quiet();
+    const wasCompact = header.classList.contains('is-compact');
+    header.classList.remove('is-compact');
+    navWidth = links.reduce((sum, link) => sum + link.scrollWidth, 0) + NAV_GAP * (links.length - 1);
+    header.classList.toggle('is-compact', wasCompact);
+  };
+  let openedAt = 0;
+  const setOpen = (open) => {
+    if (open) openedAt = scrollY;
+    header.classList.toggle('is-open', open);
+    button.setAttribute('aria-expanded', String(open));
+    button.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+  };
+  const fit = () => {
+    const style = getComputedStyle(header);
+    const room = header.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const needed = textWidth(name) + COL_GAP + navWidth + COL_GAP + (toggle ? toggle.offsetWidth : 0);
+    const compact = needed + 8 > room; // folga de 8 px: o nome nunca encosta no menu nem quebra
+    if (compact === header.classList.contains('is-compact')) return;
+    quiet();
+    if (!compact) setOpen(false);
+    header.classList.toggle('is-compact', compact);
+  };
+  quiet();
+  header.classList.add('has-menu');
+  measure();
+  fit();
+  if (document.fonts) document.fonts.ready.then(() => { measure(); fit(); });
+  new ResizeObserver(fit).observe(header);
+  button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+  const closeNow = () => { quiet(); setOpen(false); };
+  // ao tocar num item, o menu se recolhe (como no iOS) junto com a saída da página (ver "Troca de página")
+  nav.addEventListener('click', (event) => {
+    if (!event.target.closest('a')) return;
+    if (event.defaultPrevented && header.classList.contains('is-open')) setOpen(false);
+    else closeNow();
+  });
+  addEventListener('pageswap', closeNow); // antes de o navegador tirar a "foto" da página que sai
+  addEventListener('pageshow', (event) => { if (event.persisted) closeNow(); }); // voltar pelo histórico
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && header.classList.contains('is-open')) { setOpen(false); button.focus(); }
+  });
+  document.addEventListener('click', (event) => { if (!header.contains(event.target)) setOpen(false); });
+  // rolar a página fecha o menu (com uma folga para não fechar com um toque que mexe a tela)
+  addEventListener('scroll', () => {
+    if (header.classList.contains('is-open') && Math.abs(scrollY - openedAt) > 12) setOpen(false);
+  }, { passive: true });
+})();
+
+// Troca de página: o conteúdo sobe um pouco e some, e a próxima página entra com uma subida curta.
+// Feita no próprio site (classe is-leaving + CSS), para funcionar igual em qualquer navegador.
+(() => {
+  const root = document.documentElement;
+  const PAGE_MS = 140; // mesmo tempo do menu fechando (--page-dur no CSS)
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // captura: roda antes do menu, que então só fecha (com animação) em vez de fechar na hora
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (link.target || link.hasAttribute('download')) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || url.pathname.startsWith('/admin')) return;
+    if (url.pathname === location.pathname && url.search === location.search) return; // âncora na mesma página
+    if (/\.(pdf|xml|png|jpe?g|webp|svg|zip)$/i.test(url.pathname)) return;
+    event.preventDefault();
+    root.classList.add('is-leaving');
+    setTimeout(() => { location.href = url.href; }, PAGE_MS);
+  }, true);
+  // voltar pelo histórico mostra a página guardada: ela não pode ficar sumida
+  addEventListener('pageshow', (event) => { if (event.persisted) root.classList.remove('is-leaving'); });
 })();
